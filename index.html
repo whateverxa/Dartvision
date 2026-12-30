@@ -43,9 +43,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
 .visits li{display:grid;grid-template-columns:1.1fr 1.6fr 3.2em 3em;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.visits li>:nth-child(n+3){text-align:right}
 .list li{display:flex;gap:6px;margin-bottom:8px}.list li>:first-child{flex:1;display:grid;text-align:left}
 .camera{position:relative;overflow:hidden;background:#000;border-radius:16px;touch-action:none;width:100%;height:100%}.camera video{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}.camera canvas{position:absolute;inset:0;width:100%;height:100%}
-.camera .loupe{inset:10px auto auto 10px;width:130px;height:130px;border-radius:50%;border:3px solid #fff}.camera .loupe.right{inset:10px 10px auto auto}
-.setup{position:fixed;inset:0;background:#000}.setup .camera{position:absolute;inset:0;border-radius:0}.setup .close{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));background:#0f1213cc}
-.panel{position:absolute;z-index:2;left:0;right:0;bottom:0;display:grid;gap:10px;padding:14px max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#0f1213e6;border-radius:20px 20px 0 0}.panel h2{margin:0}.panel[data-mode=aim]{background:linear-gradient(transparent,#0f1213d9 34%);padding-top:40px}
+
 .warn{border-left:0;background:#3a2f12;color:#ffe3a0;padding:10px 14px;border-radius:12px;font-size:15px}.quality{display:grid;gap:8px}.quality dl{display:flex;gap:26px}.quality dt{font-size:13px;color:var(--dim)}.quality dd{font-size:22px;font-weight:700}.quality .bad{color:var(--ask)}
 .range{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.range input{height:44px;accent-color:var(--sisal)}
 .live{position:relative;height:100dvh;min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -65,19 +63,17 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
 .stage{min-height:200px;border-radius:16px;background:var(--panel);display:grid;place-items:center;overflow:hidden}.stage>p{padding:24px;text-align:center}.stage .camera{height:52dvh}.photo{width:100%}.log{display:grid;gap:6px}.log li{background:var(--panel);border-radius:10px;padding:8px 12px;font-size:15px}.log .hit{box-shadow:inset 0 0 0 1.5px var(--green)}.log .unsure{box-shadow:inset 0 0 0 1.5px var(--ask)}.diff{width:100%;border-radius:12px}
 @media(orientation:landscape) and (min-width:640px){
 .live{grid-template:minmax(0,1fr)/minmax(0,1.25fr) minmax(300px,1fr);min-height:0}.side{align-content:space-between;overflow:auto;padding-top:52px}.left{font-size:clamp(56px,20dvh,150px)}.slot{min-height:60px}
-.panel,.panel[data-mode=aim]{left:auto;top:0;width:min(340px,42vw);align-content:center;border-radius:0;background:#0f1213d9;padding-top:14px;overflow:auto}
 .live.manual{grid-template:auto/minmax(0,640px);justify-content:center;align-content:center}
 .home{grid-template:100dvh/1fr 1fr}.home-body{align-self:center;overflow:auto;max-height:100dvh;padding-top:20px}.art svg{width:auto;height:120dvh;bottom:auto;top:-10dvh;transform:translateX(-60%) rotate(-7deg)}.art::after{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.four button{padding:10px 2px;font-size:16px}
 /* camera first: edge to edge, square while looking for the board */
 .live{padding-left:0;padding-right:0;padding-top:env(safe-area-inset-top)}.live .side{padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}.live .camera{border-radius:0}
 .live.searching{grid-template:minmax(0,1fr)/minmax(0,1fr)}.live.searching .side{display:none}.live.searching .cam{align-self:center;justify-self:center;width:min(100vw,100dvh);aspect-ratio:1}
 .live.searching .state{left:0;right:0;bottom:12px;margin:auto;width:max-content;max-width:94%;font-size:20px;padding:10px 18px;text-align:center}
-.aim{display:none}.live.searching{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:0}.live.searching .cam{align-self:start;width:min(100vw,62dvh)}.live.searching .aim,.stage .aim{display:grid;gap:14px;align-content:space-between;padding:12px 14px 4px;width:100%}
+.aim{display:none}.live.searching{grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:0}.live.searching .cam{align-self:stretch;justify-self:stretch;width:auto;aspect-ratio:auto}.live.searching .aim,.stage .aim{display:grid;gap:14px;align-content:space-between;padding:12px 14px 4px;width:100%}
 .live.searching .state{font-size:18px}.aim .row>button{flex:1}.aim-info dl{display:flex;gap:22px;align-items:end;min-height:56px}.aim-info dl p{flex:1;font-size:15px}.aim-info p{min-height:24px}.aim-info dt{font-size:13px;color:var(--dim)}.aim-info dd{font-size:22px;font-weight:700}.aim-info .bad{color:var(--ask)}
 .zoom{display:flex;align-items:center;gap:10px}.zoom button{flex:none;width:52px;font-size:24px;padding:0}.zoom input{flex:1;height:48px;accent-color:var(--sisal)}.zoom output{width:3.2em;text-align:right;font-weight:700}
-@media(orientation:landscape) and (min-width:640px){.live.searching{grid-template:minmax(0,1fr)/auto minmax(0,1fr)}.live.searching .cam{width:min(100dvh,60vw);align-self:center}.live.searching .aim{padding-top:60px}}
+@media(orientation:landscape) and (min-width:640px){.live.searching{grid-template:minmax(0,1fr)/minmax(0,1.6fr) minmax(280px,1fr)}.live.searching .aim{padding-top:60px}}
 .aim{grid-template-rows:auto minmax(0,1fr) auto}.aim>.stack{align-self:end}
 </style>
 </head>
@@ -288,53 +284,6 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     const w = m[6] * x + m[7] * y + m[8];
     return { x: (m[0] * x + m[1] * y + m[2]) / w, y: (m[3] * x + m[4] * y + m[5]) / w };
   }
-  var rotation = (deg) => {
-    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
-    return [c, -s, 0, s, c, 0, 0, 0, 1];
-  };
-  function solve(Ain, bin) {
-    const n = bin.length, A = Ain.slice(), b = bin.slice();
-    for (let c = 0; c < n; c++) {
-      let p = c;
-      for (let r = c + 1; r < n; r++) if (Math.abs(A[r * n + c]) > Math.abs(A[p * n + c])) p = r;
-      if (Math.abs(A[p * n + c]) < 1e-14) return null;
-      if (p !== c) {
-        for (let k = 0; k < n; k++) {
-          const t2 = A[c * n + k];
-          A[c * n + k] = A[p * n + k];
-          A[p * n + k] = t2;
-        }
-        const t = b[c];
-        b[c] = b[p];
-        b[p] = t;
-      }
-      for (let r = c + 1; r < n; r++) {
-        const f = A[r * n + c] / A[c * n + c];
-        if (!f) continue;
-        for (let k = c; k < n; k++) A[r * n + k] -= f * A[c * n + k];
-        b[r] -= f * b[c];
-      }
-    }
-    for (let r = n - 1; r >= 0; r--) {
-      let s = b[r];
-      for (let k = r + 1; k < n; k++) s -= A[r * n + k] * b[k];
-      b[r] = s / A[r * n + r];
-    }
-    return b;
-  }
-  function homographyFrom4(src, dst) {
-    const A = [], b = [];
-    for (let i = 0; i < 4; i++) {
-      const { x, y } = src[i], { x: u, y: v } = dst[i];
-      A.push(x, y, 1, 0, 0, 0, -u * x, -u * y);
-      b.push(u);
-      A.push(0, 0, 0, x, y, 1, -v * x, -v * y);
-      b.push(v);
-    }
-    const h2 = solve(A, b);
-    if (!h2) throw new Error("The four points do not define a plane");
-    return [...h2, 1];
-  }
   function cameraPosition(H, width, height) {
     const cx = width / 2, cy = height / 2;
     const M = mul([1, 0, -cx, 0, 1, -cy, 0, 0, 1], H);
@@ -508,6 +457,8 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     }
     stop() {
       this.run++;
+      this.state = "learning";
+      this.count = 0;
     }
   };
 
@@ -515,7 +466,6 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
   var DEFAULT_SETTINGS = {
     autoConfirm: true,
     voice: true,
-    manualBoard: false,
     settleMs: 350,
     sensitivity: 26,
     reviewBelow: 0.55,
@@ -1017,7 +967,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
   var page = (title, back, ...body) => h("main", { class: "page" }, h("header", { class: "bar" }, back && h("button", { type: "button", class: "back", onclick: back, "aria-label": "Back" }, "‹"), h("h1", null, title)), body);
 
   // src/app/updates.ts
-  var version = "1.4.0";
+  var version = "1.5.0";
   var reg = null;
   async function checkForUpdate() {
     try {
@@ -1051,20 +1001,48 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     });
   }
 
-  // src/ui/voice.ts
-  function say(text, urgent = false) {
-    if (!store.settings.voice) return;
-    try {
-      if (urgent) speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-GB";
-      u.rate = 1.05;
-      speechSynthesis.speak(u);
-    } catch {
+  // src/vision/BoardCalibrationManager.ts
+  var BoardCalibrationManager = class {
+    H;
+    rms;
+    width;
+    height;
+    constructor(H, width, height, rms = null) {
+      this.H = H;
+      this.width = width;
+      this.height = height;
+      this.rms = rms;
     }
+    get center() {
+      return apply(this.H, 0, 0);
+    }
+    /** Angle between the view direction and the board normal, in degrees. */
+    get viewAngle() {
+      const c = cameraPosition(this.H, this.width, this.height);
+      return Math.atan2(Math.hypot(c.x, c.y), c.z) * 180 / Math.PI;
+    }
+    /** Pixels per millimetre in the middle of the board. */
+    get resolution() {
+      const c = this.center, a = apply(this.H, 10, 0), b = apply(this.H, 0, 10);
+      return Math.sqrt(Math.hypot(a.x - c.x, a.y - c.y) * Math.hypot(b.x - c.x, b.y - c.y)) / 10;
+    }
+    toCalibration() {
+      return { version: 1, H: this.H, width: this.width, height: this.height, rms: this.rms, savedAt: Date.now() };
+    }
+  };
+  function rescale(c, width, height) {
+    const k = width / c.width;
+    if (Math.abs(height / c.height - k) > 0.01) return null;
+    return { ...c, H: mul([k, 0, 0, 0, k, 0, 0, 0, 1], c.H), width, height };
   }
-  var unlockVoice = () => say("Aim at the board, then tap calibrate.", true);
-  var spoken = (s) => s.value === 0 ? "miss" : s.segment === 25 ? s.multiplier === 2 ? "bullseye" : "twenty five" : `${["", "", "double ", "triple "][s.multiplier]}${s.segment}`;
+  function calibrationShift(a, b) {
+    let m = 0;
+    for (let i = 0; i < 360; i += 30) {
+      const p = pointAt(R.doubleOuter, i), u = apply(a, p.x, p.y), v = apply(b, p.x, p.y), q = apply(a, p.x * 0.9, p.y * 0.9), s = Math.hypot(u.x - q.x, u.y - q.y) / (R.doubleOuter * 0.1);
+      m = Math.max(m, Math.hypot(u.x - v.x, u.y - v.y) / Math.max(0.05, s));
+    }
+    return m;
+  }
 
   // src/ui/draw.ts
   var path = (c, pts, close = true) => {
@@ -1081,6 +1059,14 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     c.globalAlpha = o.alpha ?? 1;
     c.lineWidth = 1.5;
     c.strokeStyle = "#7fe3ff";
+    if (o.outline) {
+      path(c, Array.from({ length: 73 }, (_, i) => at(R.doubleOuter, i * 5)));
+      c.strokeStyle = "#3ddc84";
+      c.lineWidth = 3;
+      c.stroke();
+      c.restore();
+      return;
+    }
     for (const r of RING_RADII) {
       path(c, Array.from({ length: 73 }, (_, i) => at(r, i * 5)));
       c.stroke();
@@ -1152,87 +1138,20 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     return root;
   }
 
-  // src/vision/BoardCalibrationManager.ts
-  var HANDLE_ANGLES = [351, 81, 171, 261];
-  var BoardCalibrationManager = class _BoardCalibrationManager {
-    H;
-    rms;
-    width;
-    height;
-    constructor(H, width, height, rms = null) {
-      this.H = H;
-      this.width = width;
-      this.height = height;
-      this.rms = rms;
+  // src/ui/voice.ts
+  function say(text, urgent = false) {
+    if (!store.settings.voice) return;
+    try {
+      if (urgent) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB";
+      u.rate = 1.05;
+      speechSynthesis.speak(u);
+    } catch {
     }
-    /** Upright circle in the middle of the picture, as a start for manual placement. */
-    static centered(width, height) {
-      const s = Math.min(width, height) * 0.33 / R.doubleOuter;
-      return new _BoardCalibrationManager([s, 0, width / 2, 0, s, height / 2, 0, 0, 1], width, height);
-    }
-    static from(c) {
-      return new _BoardCalibrationManager(c.H, c.width, c.height, c.rms);
-    }
-    get center() {
-      return apply(this.H, 0, 0);
-    }
-    get handles() {
-      return HANDLE_ANGLES.map((a) => {
-        const p = pointAt(R.doubleOuter, a);
-        return apply(this.H, p.x, p.y);
-      });
-    }
-    moveHandle(i, to) {
-      const dst = this.handles;
-      dst[i] = to;
-      for (let k = 0; k < 4; k++) {
-        const a = dst[k], b = dst[(k + 1) % 4], c = dst[(k + 2) % 4];
-        if ((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x) <= 50) return false;
-      }
-      this.H = homographyFrom4(HANDLE_ANGLES.map((a) => pointAt(R.doubleOuter, a)), dst);
-      this.rms = null;
-      return true;
-    }
-    moveCenter(to) {
-      const c = this.center;
-      this.H = mul([1, 0, to.x - c.x, 0, 1, to.y - c.y, 0, 0, 1], this.H);
-      this.rms = null;
-    }
-    scale(f) {
-      this.H = mul(this.H, [f, 0, 0, 0, f, 0, 0, 0, 1]);
-      this.rms = null;
-    }
-    /** Turn the numbering clockwise by whole sectors; the ring geometry stays as it is. */
-    rotateSectors(n) {
-      this.H = mul(this.H, rotation(18 * n));
-    }
-    /** Angle between the view direction and the board normal, in degrees. */
-    get viewAngle() {
-      const c = cameraPosition(this.H, this.width, this.height);
-      return Math.atan2(Math.hypot(c.x, c.y), c.z) * 180 / Math.PI;
-    }
-    /** Pixels per millimetre in the middle of the board. */
-    get resolution() {
-      const c = this.center, a = apply(this.H, 10, 0), b = apply(this.H, 0, 10);
-      return Math.sqrt(Math.hypot(a.x - c.x, a.y - c.y) * Math.hypot(b.x - c.x, b.y - c.y)) / 10;
-    }
-    toCalibration() {
-      return { version: 1, H: this.H, width: this.width, height: this.height, rms: this.rms, savedAt: Date.now() };
-    }
-  };
-  function rescale(c, width, height) {
-    const k = width / c.width;
-    if (Math.abs(height / c.height - k) > 0.01) return null;
-    return { ...c, H: mul([k, 0, 0, 0, k, 0, 0, 0, 1], c.H), width, height };
   }
-  function calibrationShift(a, b) {
-    let m = 0;
-    for (let i = 0; i < 360; i += 30) {
-      const p = pointAt(R.doubleOuter, i), u = apply(a, p.x, p.y), v = apply(b, p.x, p.y), q = apply(a, p.x * 0.9, p.y * 0.9), s = Math.hypot(u.x - q.x, u.y - q.y) / (R.doubleOuter * 0.1);
-      m = Math.max(m, Math.hypot(u.x - v.x, u.y - v.y) / Math.max(0.05, s));
-    }
-    return m;
-  }
+  var unlockVoice = () => say(store.calibration ? "Checking the camera." : "Aim at the board, then tap calibrate.", true);
+  var spoken = (s) => s.value === 0 ? "miss" : s.segment === 25 ? s.multiplier === 2 ? "bullseye" : "twenty five" : `${["", "", "double ", "triple "][s.multiplier]}${s.segment}`;
 
   // src/ui/aim.ts
   function createAim(view, onfound, onchange) {
@@ -1361,11 +1280,40 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
         await new Promise((r) => setTimeout(r, 200));
       }
     };
-    return { el, start, stop: () => {
+    const quick = async (saved) => {
+      const me = ++run;
+      mode = "find";
+      seen = null;
+      replace(controls);
+      show();
+      buttons();
+      setText("Checking the camera position");
+      let hits = 0, elsewhere = 0;
+      const until = performance.now() + 9e3;
+      while (performance.now() < until) {
+        const d = await detect();
+        if (me !== run) return;
+        if (d) {
+          const c = rescale(saved, camera.width, camera.height), m = new BoardCalibrationManager(d.H, camera.width, camera.height, d.rms);
+          if (c && calibrationShift(c.H, d.H) < 25) {
+            if (++hits >= 2) {
+              run++;
+              onfound(m.toCalibration(), m);
+              return;
+            }
+          } else if (++elsewhere >= 2) break;
+        }
+        await new Promise((r) => setTimeout(r, 200));
+        if (me !== run) return;
+      }
+      say("The phone stands differently than before. Please calibrate again.", true);
+      start();
+    };
+    return { el, start, quick: (c) => void quick(c), stop: () => {
       run++;
       seen = null;
     }, paint: (c) => {
-      if (seen) drawBoard(c, seen.H, view.toView, { alpha: 0.7, twenty: true });
+      if (seen) drawBoard(c, seen.H, view.toView, { outline: true });
     }, get text() {
       return text;
     } };
@@ -1439,6 +1387,34 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
         if (this.cam.width) this.onpaint(c);
       });
     }
+  };
+
+  // src/ui/camera.ts
+  function cameraScreen(done) {
+    const { camera } = app, view = new CameraView(camera), status = h("p", { class: "state", role: "status" });
+    const aim = createAim(view, (c) => {
+      store.calibration = c;
+      say("Calibrated.", true);
+      done();
+      toast("Calibrated. Leave the phone where it is and start a game.");
+    }, () => {
+      status.textContent = aim.text;
+    });
+    view.onpaint = (c) => aim.paint(c);
+    camera.onchange = () => {
+      if (camera.state === "error") status.textContent = camera.error;
+    };
+    void camera.start(store.settings).then((ok) => {
+      if (ok) aim.start();
+    });
+    return { el: h("main", { class: "live searching" }, button("Close", done, "menu"), h("div", { class: "cam" }, view.el, status), aim.el), leave: () => {
+      aim.stop();
+      camera.stop();
+    } };
+  }
+  var calibratedText = () => {
+    const c = store.calibration;
+    return c ? `Done ${new Date(c.savedAt).toLocaleString([], { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}` : "Not done yet";
   };
 
   // src/ui/lab.ts
@@ -1530,6 +1506,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
         const aim = createAim(view, (c) => {
           aim.el.remove();
           say("Board found.");
+          store.calibration = c;
           H = c.H;
           write2(`Board found, ±${(c.rms ?? 0).toFixed(1)} mm`, "hit");
           view.onpaint = (x) => overlay(x, view.toView);
@@ -1544,7 +1521,8 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
           aim.stop();
         };
         view.onpaint = (x) => aim.paint(x);
-        aim.start();
+        if (store.calibration) aim.quick(store.calibration);
+        else aim.start();
         return;
       }
       const f = camera.grab(1920), d = f && await vision.detect(f).catch(() => null);
@@ -1975,7 +1953,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
       const st = vision.state;
       status.textContent = !auto ? "" : cal ? turnText() || STATE[st] : camera.state === "running" ? aim.text : "Starting the camera";
       el?.classList.toggle("searching", auto && !cal);
-      status.dataset.state = st;
+      status.dataset.state = cal ? st : "";
       replace(notice);
       if (auto) {
         if (camera.state === "error") replace(notice, h("p", null, camera.error), h("div", { class: "row" }, button("Try again", () => void begin()), button("Enter scores by hand", () => app.show(() => liveScreen(game, false)))));
@@ -1987,7 +1965,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     view.onpaint = (c) => {
       if (!cal) return aim.paint(c);
       const at = (p) => view.toView(apply(cal.H, p.x, p.y));
-      drawBoard(c, cal.H, view.toView, { alpha: settings.debugOverlay ? 0.8 : 0.28 });
+      if (settings.debugOverlay) drawBoard(c, cal.H, view.toView, { alpha: 0.8 });
       if (settings.debugOverlay) for (const d of found.values()) {
         c.strokeStyle = "#ffd24a";
         c.lineWidth = 1.5;
@@ -2021,14 +1999,9 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
         draw();
         return;
       }
-      if (!settings.manualBoard) return aim.start();
-      const saved = store.calibration, c = saved && rescale(saved, camera.width, camera.height);
-      if (!c) {
-        problem = "The lines placed by hand do not fit this picture. Turn the phone as before, or switch back to automatic in the settings.";
-        draw();
-        return;
-      }
-      follow(c);
+      const saved = store.calibration;
+      if (saved) aim.quick(saved);
+      else aim.start();
     };
     const follow = (c) => {
       cal = c;
@@ -2046,7 +2019,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     };
     let checking = false;
     const recheck = async () => {
-      if (checking || !cal || settings.manualBoard) return;
+      if (checking || !cal) return;
       checking = true;
       let last = null;
       for (let i = 0; i < 3 && alive && cal; i++) {
@@ -2054,6 +2027,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
         if (!d || !cal || d.edges < 120 || d.rms > 3 || calibrationShift(cal.H, d.H) < 8) break;
         if (last && calibrationShift(last, d.H) < 4) {
           cal = { ...cal, H: d.H, rms: d.rms };
+          store.calibration = cal;
           vision.relocate(d.H);
           view.focus(boardBox(cal.H, 215, camera.width, camera.height));
           say("The phone has moved. I have adjusted.");
@@ -2067,6 +2041,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     };
     const aim = createAim(view, (c, m) => {
       say(m.viewAngle < 25 ? `Board found, but the phone stands too straight in front. Further to the side works better. ${game.active.name} to throw.` : `Board found. ${game.active.name} to throw.`, true);
+      store.calibration = c;
       follow(c);
     }, () => {
       if (!cal) status.textContent = aim.text;
@@ -2085,7 +2060,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
           close();
           toast("Leave the board empty for a moment.");
         }),
-        auto && button("Find the board again", () => {
+        auto && button("Calibrate camera", () => {
           close();
           vision.stop();
           cal = null;
@@ -2118,224 +2093,6 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
     } };
   }
 
-  // src/ui/calibrate.ts
-  function calibrateScreen(done) {
-    const { camera, vision } = app, view = new CameraView(camera), panel = h("section", { class: "panel" });
-    let cal = null, mode = "aim", alive = true, drag = -2, failed = false;
-    const loupe = h("canvas", { class: "loupe", width: 220, height: 220, hidden: true });
-    view.el.append(loupe);
-    view.onpaint = (c) => {
-      if (!cal) return;
-      drawBoard(c, cal.H, view.toView, { numbers: true, twenty: true });
-      if (mode !== "adjust") return;
-      [...cal.handles, cal.center].forEach((p, i) => {
-        const q = view.toView(p);
-        c.beginPath();
-        c.arc(q.x, q.y, i === 4 ? 9 : 12, 0, 7);
-        c.fillStyle = i === 4 ? "#c8372fcc" : "#fffc";
-        c.fill();
-        c.lineWidth = 2;
-        c.strokeStyle = "#000";
-        c.stroke();
-      });
-    };
-    const search2 = async () => {
-      mode = "search";
-      failed = false;
-      cal = null;
-      draw();
-      await new Promise((r) => setTimeout(r, 700));
-      for (let i = 0; i < 8 && alive && mode === "search"; i++) {
-        const f = camera.grab(1920);
-        if (f) {
-          try {
-            const d = await vision.detect(f);
-            if (!alive || mode !== "search") return;
-            if (d) {
-              cal = new BoardCalibrationManager(d.H, camera.width, camera.height, d.edges >= 60 && d.rms < 3 ? d.rms : null);
-              mode = "check";
-              draw();
-              return;
-            }
-          } catch (e) {
-            toast(e.message);
-          }
-        }
-        await new Promise((r) => setTimeout(r, 250));
-      }
-      if (alive && mode === "search") {
-        mode = "aim";
-        failed = true;
-        draw();
-      }
-    };
-    const aim = () => {
-      cal = null;
-      mode = "aim";
-      failed = false;
-      draw();
-    };
-    const quality = () => {
-      const c = cal, a = c.viewAngle, res = c.resolution, tips = [];
-      if (a < 25) tips.push(`The camera looks at the board from ${Math.round(a)}°. Flights will hide the tips. Move the phone sideways or lower until it reads 30–50°.`);
-      if (a > 60) tips.push(`${Math.round(a)}° is very steep. Move the phone closer to the front.`);
-      if (res < 1.4) tips.push("The board is small in the picture. Move closer so that it fills most of the height.");
-      if (c.rms === null) tips.push("The lines were not snapped to the wires yet.");
-      return h(
-        "div",
-        { class: "quality" },
-        h("dl", null, h("div", null, h("dt", null, "Angle"), h("dd", { class: a < 25 || a > 60 ? "bad" : "" }, `${Math.round(a)}°`)), h("div", null, h("dt", null, "Fit"), h("dd", null, c.rms === null ? "–" : `±${c.rms.toFixed(1)} mm`)), h("div", null, h("dt", null, "Detail"), h("dd", { class: res < 1.4 ? "bad" : "" }, `${res.toFixed(1)} px/mm`))),
-        tips.map((t) => h("p", { class: "warn" }, t))
-      );
-    };
-    const snap = async () => {
-      const f = camera.grab();
-      if (!f || !cal) return;
-      const r = await vision.refine(f, cal.H).catch(() => null);
-      if (!alive) return;
-      if (r && r.edges >= 60 && r.rms < 3) {
-        cal.H = r.H;
-        cal.rms = r.rms;
-        toast("Snapped to the wires", void 0, 2e3);
-      } else toast("The lines are too far from the wires. Drag the handles closer first.");
-      draw();
-    };
-    const save = () => {
-      store.calibration = cal.toCalibration();
-      store.settings = { ...store.settings, manualBoard: true };
-      done();
-    };
-    const draw = () => {
-      panel.dataset.mode = mode;
-      if (camera.state === "error") {
-        replace(panel, h("p", { class: "warn" }, camera.error), button("Try again", () => void start(), "primary"));
-        fit();
-        return;
-      }
-      if (mode === "aim") replace(
-        panel,
-        failed ? h("p", { class: "warn" }, "No board found. The whole board must be visible, well lit and without darts. Move the phone or change the zoom, then try again.") : h("p", null, "Place the phone 30–50° to the side of the empty board. Take your time."),
-        zoom(),
-        button("Find board", () => void search2(), "primary big", { disabled: camera.state !== "running" }),
-        failed && button("Place the lines by hand", () => {
-          cal = BoardCalibrationManager.centered(camera.width, camera.height);
-          mode = "adjust";
-          draw();
-        })
-      );
-      else if (mode === "search") replace(panel, h("h2", null, "Looking for the board"), button("Cancel", aim));
-      else if (mode === "check") replace(
-        panel,
-        h("h2", null, "Do the lines match, and is 20 highlighted?"),
-        quality(),
-        h("div", { class: "row" }, button("Turn ‹", () => {
-          cal.rotateSectors(-1);
-          view.paint();
-        }), button("Turn ›", () => {
-          cal.rotateSectors(1);
-          view.paint();
-        }), button("Adjust", () => {
-          mode = "adjust";
-          draw();
-        }), button("Move phone", aim)),
-        button("Save calibration", save, "primary big")
-      );
-      else replace(
-        panel,
-        h("h2", null, "Drag the white points onto the double wire"),
-        h("p", null, "They belong beside 20, 6, 3 and 11. The red point moves the whole board."),
-        h("div", { class: "four" }, button("Smaller", () => {
-          cal.scale(0.985);
-          view.paint();
-        }), button("Larger", () => {
-          cal.scale(1.015);
-          view.paint();
-        }), button("Turn ‹", () => {
-          cal.rotateSectors(-1);
-          view.paint();
-        }), button("Turn ›", () => {
-          cal.rotateSectors(1);
-          view.paint();
-        })),
-        h("div", { class: "row" }, button("Snap to wires", () => void snap()), button("Done", () => {
-          mode = "check";
-          draw();
-        }, "primary"))
-      );
-      fit();
-    };
-    const fit = () => {
-      if (!cal) {
-        view.cover();
-        return;
-      }
-      const wide = innerWidth > innerHeight && innerWidth >= 640, r = panel.getBoundingClientRect();
-      view.focus(boardBox(cal.H, 225, camera.width, camera.height));
-      view.reserve(wide ? { t: 8, r: innerWidth - r.left + 8, b: 8, l: 8 } : { t: 64, r: 8, b: innerHeight - r.top + 8, l: 8 });
-    };
-    const zoom = () => {
-      const z = camera.zoomRange;
-      if (!z) return null;
-      return h("label", { class: "range" }, "Zoom", h("input", { type: "range", min: z.min, max: z.max, step: 0.1, value: store.settings.zoom, oninput: (e) => {
-        const v = +e.target.value;
-        store.settings = { ...store.settings, zoom: v };
-        void camera.setZoom(v);
-      } }));
-    };
-    const local = (e) => {
-      const b = view.el.getBoundingClientRect();
-      return { x: e.clientX - b.left, y: e.clientY - b.top };
-    };
-    view.el.addEventListener("pointerdown", (e) => {
-      if (mode !== "adjust" || !cal) return;
-      const p = local(e), d = [...cal.handles, cal.center].map((q) => {
-        const v = view.toView(q);
-        return Math.hypot(v.x - p.x, v.y - p.y);
-      }), i = d.indexOf(Math.min(...d));
-      if (d[i] < 44) {
-        drag = i;
-        view.el.setPointerCapture(e.pointerId);
-        e.preventDefault();
-      }
-    });
-    view.el.addEventListener("pointermove", (e) => {
-      if (drag < 0 || !cal) return;
-      const p = local(e), q = view.toImage({ x: p.x, y: p.y - 34 });
-      if (drag === 4) cal.moveCenter(q);
-      else cal.moveHandle(drag, q);
-      loupe.hidden = false;
-      loupe.classList.toggle("right", p.x < view.el.clientWidth / 2);
-      const c = loupe.getContext("2d"), t = drag === 4 ? cal.center : cal.handles[drag], s = 30 / view.scale;
-      c.drawImage(camera.video, t.x - s, t.y - s, 2 * s, 2 * s, 0, 0, 220, 220);
-      drawBoard(c, cal.H, (o) => ({ x: (o.x - t.x + s) * 110 / s, y: (o.y - t.y + s) * 110 / s }), { alpha: 0.9 });
-      view.paint();
-    });
-    const up = () => {
-      drag = -2;
-      loupe.hidden = true;
-    };
-    view.el.addEventListener("pointerup", up);
-    view.el.addEventListener("pointercancel", up);
-    const start = async () => {
-      await camera.start(store.settings);
-      if (alive) draw();
-    };
-    const onresize = () => {
-      if (alive) fit();
-    };
-    addEventListener("resize", onresize);
-    camera.onchange = draw;
-    camera.video.addEventListener("loadedmetadata", onresize);
-    draw();
-    void start();
-    return { el: h("main", { class: "setup" }, view.el, button("Close", done, "close"), panel), leave: () => {
-      alive = false;
-      removeEventListener("resize", onresize);
-      camera.video.removeEventListener("loadedmetadata", onresize);
-      camera.stop();
-    } };
-  }
-
   // src/ui/settings.ts
   function settingsScreen() {
     let s = store.settings;
@@ -2359,10 +2116,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
       choice("Ask me about", [[0.35, "Hardly any"], [0.55, "Unsure darts"], [0.86, "Every close call"]], s.reviewBelow, (v) => set({ reviewBelow: v })),
       h("h2", null, "Camera"),
       cams,
-      s.manualBoard ? button("Find the board automatically again", () => {
-        set({ manualBoard: false });
-        app.show(settingsScreen);
-      }) : button("Place the lines by hand", () => app.show(() => calibrateScreen(() => app.show(settingsScreen)))),
+      button([h("span", null, "Calibrate camera "), h("small", null, calibratedText())], () => app.show(() => cameraScreen(() => app.show(settingsScreen)))),
       choice("Resolution", [["1280x720", "720p"], ["1920x1080", "1080p"], ["3840x2160", "4K"]], s.resolution, (v) => set({ resolution: v })),
       choice("Frame rate", [[24, "24"], [30, "30"], [60, "60"]], s.fps, (v) => set({ fps: v })),
       h("p", { class: "muted" }, "The phone uses the closest setting its camera offers."),
@@ -2398,6 +2152,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav butt
           app.show(() => liveScreen(g, store.read("auto", true)));
         }, "primary big"),
         button("New game", () => app.show(newGameScreen), g ? "big" : "primary big"),
+        button([h("span", null, "Calibrate camera"), h("small", null, calibratedText())], () => app.show(() => cameraScreen(() => app.show(homeScreen)))),
         button("History", () => app.show(historyScreen)),
         button("Detection test", () => app.show(labScreen)),
         button("Settings", () => app.show(settingsScreen))
