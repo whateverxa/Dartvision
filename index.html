@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DartVision</title>
+<meta name="claude:search" content="DartVision scores steel-tip darts with a phone camera. The page finds the dartboard, detects each new dart, keeps 501 and 301 matches with statistics, and has a test mode that analyses photos or a recorded video. Dark interface with a large dartboard and big remaining score. Also known as an automatic darts scorer or dart counter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1213">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DartVision">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>:root{color-scheme:dark;--bg:#0f1213;--panel:#191d1f;--line:#2c3235;--ink:#f1eadb;--dim:#a3a59f;--sisal:#e4d6b8;--red:#d2443b;--green:#2f9d6a;--ask:#ffd24a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,p,ol,ul,dl,dd{margin:0;padding:0}h2{font-size:20px;line-height:1.25;margin-top:14px}ol,ul{list-style:none}
+b,td,.left{font-variant-numeric:tabular-nums}small{font-size:13px;color:var(--dim);font-weight:400}.muted{color:var(--dim);font-size:15px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:48px;padding:10px 16px;border:0;border-radius:12px;background:#262c2f;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{background:#343b3f}button:disabled{opacity:.4}
+button.primary{background:var(--sisal);color:#16130c}button.primary small{color:#5a513c}button.primary:active{background:#cfc09f}
+button.big{min-height:60px;font-size:19px}button.quiet{background:none;color:var(--sisal);padding:10px}button.danger{background:none;color:#ff8a80}
+:focus-visible{outline:3px solid #7fe3ff;outline-offset:2px}
+input:not([type=checkbox]):not([type=range]),select{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>button{flex:1 1 auto}.stack{display:grid;gap:8px}
+.page{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.page:has(.split){max-width:1200px}
+.bar{display:flex;align-items:center;gap:6px;min-height:48px}.bar h1{font-size:26px;line-height:1.1}.back{background:none;font-size:34px;line-height:1;padding:0 14px 6px 0;font-weight:400}
+.home{min-height:100dvh;display:grid;grid-template-rows:minmax(160px,42dvh) auto;overflow:hidden}
+.art{position:relative;overflow:hidden}.art svg{position:absolute;left:50%;bottom:0;width:max(118vw,86dvh);max-width:900px;transform:translate(-50%,14%) rotate(-7deg)}
+.art::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,var(--bg))}
+.home-body{padding:4px max(20px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom));width:100%;max-width:560px;margin:0 auto}
+.home h1{font-size:44px;line-height:1.05;letter-spacing:-.02em}.home p{color:var(--dim);margin:4px 0 18px}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}nav button{display:grid;gap:1px;justify-items:start;align-content:center;text-align:left;min-height:62px}nav .big{grid-column:1/-1}
+.field{display:grid;gap:6px}.label{font-size:15px;color:var(--dim)}
+.seg{display:flex;background:var(--panel);border-radius:12px;padding:3px}.seg button{flex:1;background:none;min-height:44px;padding:6px 4px;border-radius:9px;font-weight:500}.seg .on{background:#3a4246;font-weight:700}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;cursor:pointer}.toggle small{display:block}
+.toggle input{appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:#3a4246;margin:0;position:relative;cursor:pointer}.toggle input::after{content:"";position:absolute;inset:3px auto 3px 3px;width:26px;border-radius:50%;background:#fff;transition:transform .15s}.toggle input:checked{background:var(--green)}.toggle input:checked::after{transform:translateX(20px)}
+.chosen li{display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:52px}.chosen span{flex:1;font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px}.page .row input{flex:3}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child{text-align:left;font-weight:400;color:var(--dim);padding-left:0}thead th{font-weight:700}
+.visits li{display:grid;grid-template-columns:1.1fr 1.6fr 3.2em 3em;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.visits li>:nth-child(n+3){text-align:right}
+.list li{display:flex;gap:6px;margin-bottom:8px}.list li>:first-child{flex:1;display:grid;text-align:left}
+.camera{position:relative;overflow:hidden;background:#000;border-radius:16px;touch-action:none;width:100%;height:100%}.camera video{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}.camera canvas{position:absolute;inset:0;width:100%;height:100%}
+.camera .loupe{inset:10px auto auto 10px;width:130px;height:130px;border-radius:50%;border:3px solid #fff}.camera .loupe.right{inset:10px 10px auto auto}
+.split{display:grid;gap:14px}.split .camera{height:52dvh}.panel{display:grid;gap:12px;align-content:start}.panel h2{margin:0}
+.warn{border-left:0;background:#3a2f12;color:#ffe3a0;padding:10px 14px;border-radius:12px;font-size:15px}.quality{display:grid;gap:8px}.quality dl{display:flex;gap:26px}.quality dt{font-size:13px;color:var(--dim)}.quality dd{font-size:22px;font-weight:700}.quality .bad{color:var(--ask)}
+.range{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.range input{height:44px;accent-color:var(--sisal)}
+.live{position:relative;height:100dvh;min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.cam{position:relative;min-height:0}.menu{position:absolute;z-index:2;top:max(16px,calc(env(safe-area-inset-top) + 8px));right:max(18px,env(safe-area-inset-right));min-height:44px;background:#0f1213cc}
+.state{position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:10px;background:#0f1213d9;font-weight:600;font-size:16px}.state:empty{display:none}.state[data-state=ready]{background:var(--green);color:#fff}.state[data-state=obstructed],.state[data-state=camera-moved]{background:var(--ask);color:#201800}
+.notice:not(:empty){position:absolute;inset:0;border-radius:16px;background:#0f1213ee;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center}.notice p{max-width:34ch}
+.side{display:grid;gap:8px;align-content:end}
+.players{display:flex;gap:6px}.players li{flex:1;background:var(--panel);border-radius:12px;padding:6px 10px;display:grid;line-height:1.2;opacity:.75}.players li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.players li b{font-size:22px}.players .on{opacity:1;box-shadow:inset 0 0 0 2px var(--sisal)}
+.now{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:0 4px}.who{display:grid;font-size:20px;line-height:1.2}.who span{color:var(--dim);font-size:15px}.left{font-size:clamp(68px,20vw,104px);line-height:.95;font-weight:800;letter-spacing:-.04em;grid-row:1/3;grid-column:2}.facts{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--dim);font-size:16px}.facts b{color:var(--ink)}.hint{color:var(--sisal);font-weight:700;flex-basis:100%;white-space:pre-wrap}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{display:grid;place-items:center;min-height:72px;padding:6px;line-height:1.15}.slot b{font-size:26px;min-height:30px}.slot.empty{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.slot.review{background:var(--ask);color:#201800}.slot.review small{color:#574300}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:8px}.actions button{min-height:56px}
+.live.manual{grid-template-rows:auto;align-content:end}.live.manual .side{gap:14px}.live.manual .slot{min-height:110px}
+.sheet{position:fixed;inset:0;z-index:10;background:#000a;display:grid;align-items:end;justify-items:center}.sheet-body{background:#1b2022;border-radius:20px 20px 0 0;padding:10px 16px max(20px,env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:94dvh;overflow:auto;display:grid;gap:10px}.sheet header{display:flex;justify-content:space-between;align-items:center}.sheet h2{margin:0}
+.fix{display:grid;gap:12px}.boardwrap{display:grid;place-items:center}.boardwrap .board{width:min(100%,46dvh);border-radius:14px;touch-action:none;background:#17191b}.shot{width:100%;border-radius:12px;display:block}.ask{background:var(--ask);color:#201800;border-radius:12px;padding:12px;display:grid;gap:10px}.ask .primary{background:#201800;color:#fff}.pick{flex:1 1 100px;font-size:22px;font-weight:700;white-space:pre}
+.pad{display:grid;gap:8px}.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.nums button{padding:0;min-height:46px}.nums .wide{grid-column:span 2}
+.toast{position:fixed;z-index:20;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:#f1eadb;color:#16130c;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-weight:600;box-shadow:0 8px 30px #000a}.toast span{padding:6px 8px 6px 0}.toast button{background:#16130c;color:#fff;min-height:44px}
+.stage{min-height:200px;border-radius:16px;background:var(--panel);display:grid;place-items:center;overflow:hidden}.stage>p{padding:24px;text-align:center}.stage .camera{height:52dvh}.photo{width:100%}.log{display:grid;gap:6px}.log li{background:var(--panel);border-radius:10px;padding:8px 12px;font-size:15px}.log .hit{box-shadow:inset 0 0 0 1.5px var(--green)}.log .unsure{box-shadow:inset 0 0 0 1.5px var(--ask)}.diff{width:100%;border-radius:12px}
+@media(orientation:landscape) and (min-width:640px){
+.live{grid-template:minmax(0,1fr)/minmax(0,1.25fr) minmax(300px,1fr);min-height:0}.side{align-content:space-between;overflow:auto;padding-top:52px}.left{font-size:clamp(56px,20dvh,150px)}.slot{min-height:60px}
+.split{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.split .camera{height:calc(100dvh - 90px)}
+.live.manual{grid-template:auto/minmax(0,640px);justify-content:center;align-content:center}
+.home{grid-template:100dvh/1fr 1fr}.home-body{align-self:center;overflow:auto;max-height:100dvh;padding-top:20px}.art svg{width:auto;height:120dvh;bottom:auto;top:-10dvh;transform:translateX(-60%) rotate(-7deg)}.art::after{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.four button{padding:10px 2px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>DartVision needs JavaScript.</noscript>
+<script>"use strict";
+(() => {
+  // src/app/CameraManager.ts
+  var CameraManager = class {
+    video;
+    state = "off";
+    error = "";
+    onchange = () => {
+    };
+    stream = null;
+    url = "";
+    settings = null;
+    wake = null;
+    small = document.createElement("canvas");
+    full = document.createElement("canvas");
+    constructor() {
+      const v = this.video = document.createElement("video");
+      v.muted = true;
+      v.playsInline = true;
+      v.autoplay = true;
+      v.setAttribute("playsinline", "");
+      v.setAttribute("muted", "");
+      document.addEventListener("visibilitychange", () => {
+        if (!this.settings) return;
+        if (document.hidden) this.release("interrupted");
+        else void this.start(this.settings);
+      });
+    }
+    get width() {
+      return this.video.videoWidth;
+    }
+    get height() {
+      return this.video.videoHeight;
+    }
+    get isFile() {
+      return this.url !== "";
+    }
+    async start(s) {
+      this.release("starting");
+      this.settings = s;
+      this.error = "";
+      if (!navigator.mediaDevices?.getUserMedia) return this.fail(window.isSecureContext ? "This browser does not offer camera access. Open DartVision in Safari." : "The camera only works over https. Open the app from its https address.");
+      const [w, h2] = s.resolution.split("x").map(Number);
+      const video = { width: { ideal: w }, height: { ideal: h2 }, frameRate: { ideal: s.fps }, ...s.deviceId ? { deviceId: { ideal: s.deviceId } } : { facingMode: { ideal: "environment" } } };
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video });
+      } catch (e) {
+        const n = e.name;
+        return this.fail(n === "NotAllowedError" ? "Camera access was declined. In Safari, tap the page menu next to the address, open Website Settings and allow the camera." : n === "NotFoundError" ? "No camera was found on this device." : n === "NotReadableError" ? "Another app is using the camera. Close it and try again." : `The camera could not start (${n}).`);
+      }
+      if (this.settings !== s) {
+        stream.getTracks().forEach((t) => t.stop());
+        return false;
+      }
+      this.stream = stream;
+      const track = stream.getVideoTracks()[0];
+      track.addEventListener("ended", () => {
+        if (this.stream === stream) this.fail("The camera was disconnected.");
+      });
+      track.addEventListener("mute", () => {
+        if (this.stream === stream) this.set("interrupted");
+      });
+      track.addEventListener("unmute", () => {
+        if (this.stream === stream) {
+          void this.video.play();
+          this.set("running");
+        }
+      });
+      if (s.zoom !== 1) await this.setZoom(s.zoom);
+      this.video.srcObject = stream;
+      if (!await this.ready()) return this.fail("The camera does not deliver a picture.");
+      try {
+        this.wake = await navigator.wakeLock?.request("screen") ?? null;
+      } catch {
+      }
+      this.set("running");
+      return true;
+    }
+    async openFile(file) {
+      this.stop();
+      this.url = URL.createObjectURL(file);
+      this.video.srcObject = null;
+      this.video.src = this.url;
+      this.video.loop = false;
+      if (!await this.ready()) return this.fail("This video cannot be played here.");
+      this.set("running");
+      return true;
+    }
+    stop() {
+      this.settings = null;
+      this.release("off");
+    }
+    async ready() {
+      try {
+        await this.video.play();
+      } catch {
+      }
+      for (let i = 0; i < 80 && !(this.width > 0 && this.video.readyState >= 2); i++) await new Promise((r) => setTimeout(r, 50));
+      return this.width > 0;
+    }
+    release(next) {
+      const s = this.stream;
+      this.stream = null;
+      s?.getTracks().forEach((t) => t.stop());
+      if (this.url) {
+        URL.revokeObjectURL(this.url);
+        this.url = "";
+        this.video.removeAttribute("src");
+      }
+      this.video.srcObject = null;
+      void this.wake?.release().catch(() => {
+      });
+      this.wake = null;
+      this.set(next);
+    }
+    fail(msg) {
+      this.error = msg;
+      const s = this.stream;
+      this.stream = null;
+      s?.getTracks().forEach((t) => t.stop());
+      this.set("error");
+      return false;
+    }
+    set(s) {
+      if (this.state !== s) {
+        this.state = s;
+        this.onchange();
+      }
+    }
+    /** Zoom range of the active camera, or null if the browser does not offer it. */
+    get zoomRange() {
+      const c = this.stream?.getVideoTracks()[0]?.getCapabilities?.();
+      return c?.zoom && c.zoom.max > c.zoom.min ? { min: Math.max(1, c.zoom.min), max: Math.min(5, c.zoom.max) } : null;
+    }
+    async setZoom(z) {
+      try {
+        await this.stream?.getVideoTracks()[0]?.applyConstraints({ advanced: [{ zoom: z }] });
+      } catch {
+      }
+    }
+    async devices() {
+      try {
+        return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput" && d.deviceId).map((d, i) => ({ id: d.deviceId, label: d.label || `Camera ${i + 1}` }));
+      } catch {
+        return [];
+      }
+    }
+    /** Copy (part of) the current picture. `maxW` limits the width. */
+    grab(maxW = 0, box) {
+      if (this.state !== "running" || !this.width) return null;
+      return grabFrom(this.video, this.width, this.height, maxW ? this.small : this.full, maxW, box);
+    }
+  };
+  function grabFrom(src, width, height, canvas, maxW = 0, box = { x: 0, y: 0, w: width, h: height }) {
+    const k = maxW && box.w > maxW ? maxW / box.w : 1, w = Math.max(1, Math.round(box.w * k)), h2 = Math.max(1, Math.round(box.h * k));
+    if (canvas.width !== w || canvas.height !== h2) {
+      canvas.width = w;
+      canvas.height = h2;
+    }
+    const c = canvas.getContext("2d", { willReadFrequently: true });
+    c.imageSmoothingEnabled = true;
+    c.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, w, h2);
+    return { data: c.getImageData(0, 0, w, h2).data, width: w, height: h2, x0: box.x, y0: box.y, scale: k };
+  }
+
+  // w:virtual:vision-worker
+  var virtual_vision_worker_default = '"use strict";\n(() => {\n  // src/core/board.ts\n  var SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];\n  var R = {\n    innerBull: 6.35,\n    outerBull: 15.9,\n    tripleInner: 99,\n    tripleOuter: 107,\n    doubleInner: 162,\n    doubleOuter: 170,\n    boardEdge: 225.5\n  };\n  var RING_RADII = [R.innerBull, R.outerBull, R.tripleInner, R.tripleOuter, R.doubleInner, R.doubleOuter];\n  function angleOf(x, y) {\n    const a = Math.atan2(x, -y) * 180 / Math.PI;\n    return a < 0 ? a + 360 : a;\n  }\n  function pointAt(radius, angleDeg) {\n    const a = angleDeg * Math.PI / 180;\n    return { x: radius * Math.sin(a), y: -radius * Math.cos(a) };\n  }\n\n  // src/core/geometry.ts\n  function mul(a, b) {\n    const r = new Array(9).fill(0);\n    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) r[i * 3 + j] += a[i * 3 + k] * b[k * 3 + j];\n    return r;\n  }\n  function inv(m) {\n    const [a, b, c, d, e, f, g, h, i] = m;\n    const A = e * i - f * h, B = f * g - d * i, C = d * h - e * g;\n    const det = a * A + b * B + c * C;\n    if (!isFinite(det) || Math.abs(det) < 1e-18) throw new Error("Matrix is singular");\n    return [A, c * h - b * i, b * f - c * e, B, a * i - c * g, c * d - a * f, C, b * g - a * h, a * e - b * d].map((v) => v / det);\n  }\n  function apply(m, x, y) {\n    const w = m[6] * x + m[7] * y + m[8];\n    return { x: (m[0] * x + m[1] * y + m[2]) / w, y: (m[3] * x + m[4] * y + m[5]) / w };\n  }\n  function normalize(m) {\n    return m.map((v) => v / m[8]);\n  }\n  var rotation = (deg) => {\n    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);\n    return [c, -s, 0, s, c, 0, 0, 0, 1];\n  };\n  function solve(Ain, bin) {\n    const n = bin.length, A = Ain.slice(), b = bin.slice();\n    for (let c = 0; c < n; c++) {\n      let p = c;\n      for (let r = c + 1; r < n; r++) if (Math.abs(A[r * n + c]) > Math.abs(A[p * n + c])) p = r;\n      if (Math.abs(A[p * n + c]) < 1e-14) return null;\n      if (p !== c) {\n        for (let k = 0; k < n; k++) {\n          const t2 = A[c * n + k];\n          A[c * n + k] = A[p * n + k];\n          A[p * n + k] = t2;\n        }\n        const t = b[c];\n        b[c] = b[p];\n        b[p] = t;\n      }\n      for (let r = c + 1; r < n; r++) {\n        const f = A[r * n + c] / A[c * n + c];\n        if (!f) continue;\n        for (let k = c; k < n; k++) A[r * n + k] -= f * A[c * n + k];\n        b[r] -= f * b[c];\n      }\n    }\n    for (let r = n - 1; r >= 0; r--) {\n      let s = b[r];\n      for (let k = r + 1; k < n; k++) s -= A[r * n + k] * b[k];\n      b[r] = s / A[r * n + r];\n    }\n    return b;\n  }\n  function cameraPosition(H, width, height) {\n    const cx = width / 2, cy = height / 2;\n    const M = mul([1, 0, -cx, 0, 1, -cy, 0, 0, 1], H);\n    const [a, b, , d, e, , g, h] = M;\n    const typical = 0.8 * Math.max(width, height);\n    let focal = typical;\n    const f2 = [];\n    if (Math.abs(g * h) > 1e-12) f2.push(-(a * b + d * e) / (g * h));\n    if (Math.abs(g * g - h * h) > 1e-12) f2.push((a * a + d * d - b * b - e * e) / (h * h - g * g));\n    const w = [Math.abs(g * h), Math.abs(g * g - h * h)];\n    let num = 0, den = 0;\n    f2.forEach((v, i) => {\n      if (v > 0 && isFinite(v)) {\n        num += Math.sqrt(v) * w[i];\n        den += w[i];\n      }\n    });\n    if (den > 0) {\n      const f = num / den;\n      if (f > 0.45 * Math.max(width, height) && f < 2.5 * Math.max(width, height)) focal = f;\n    }\n    let r1 = [a / focal, d / focal, g], r2 = [b / focal, e / focal, h], t = [M[2] / focal, M[5] / focal, M[8]];\n    const s = 2 / (Math.hypot(...r1) + Math.hypot(...r2));\n    const sg = t[2] < 0 ? -s : s;\n    r1 = r1.map((v) => v * sg);\n    r2 = r2.map((v) => v * sg);\n    t = t.map((v) => v * sg);\n    const r3 = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];\n    const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];\n    return { x: -dot(r1, t), y: -dot(r2, t), z: Math.abs(dot(r3, t)), focal };\n  }\n\n  // src/vision/image.ts\n  var RectSpace = class {\n    pxPerMm;\n    halfMm;\n    size;\n    constructor(pxPerMm, halfMm) {\n      this.pxPerMm = pxPerMm;\n      this.halfMm = halfMm;\n      this.size = Math.round(2 * halfMm * pxPerMm);\n    }\n    toMm(px) {\n      return (px + 0.5) / this.pxPerMm - this.halfMm;\n    }\n    toPx(mm) {\n      return (mm + this.halfMm) * this.pxPerMm - 0.5;\n    }\n  };\n  function rectify(frame, H, sp, out, weight = 1, clear = true) {\n    const { size } = sp, o = out.data, { data, width, height, x0, y0, scale } = frame;\n    if (clear) o.fill(0);\n    const step = 1 / sp.pxPerMm, start = sp.toMm(0);\n    let k = 0;\n    for (let j = 0; j < size; j++) {\n      const y = start + j * step;\n      let U = H[0] * start + H[1] * y + H[2], V = H[3] * start + H[4] * y + H[5], W = H[6] * start + H[7] * y + H[8];\n      const dU = H[0] * step, dV = H[3] * step, dW = H[6] * step;\n      for (let i = 0; i < size; i++, k += 3, U += dU, V += dV, W += dW) {\n        const u = (U / W - x0) * scale, v = (V / W - y0) * scale;\n        const iu = Math.floor(u), iv = Math.floor(v);\n        if (iu < 0 || iv < 0 || iu >= width - 1 || iv >= height - 1) continue;\n        const fu = u - iu, fv = v - iv, p = (iv * width + iu) * 4, q = p + width * 4;\n        const a = (1 - fu) * (1 - fv) * weight, b = fu * (1 - fv) * weight, c = (1 - fu) * fv * weight, d = fu * fv * weight;\n        o[k] += data[p] * a + data[p + 4] * b + data[q] * c + data[q + 4] * d;\n        o[k + 1] += data[p + 1] * a + data[p + 5] * b + data[q + 1] * c + data[q + 5] * d;\n        o[k + 2] += data[p + 2] * a + data[p + 6] * b + data[q + 2] * c + data[q + 6] * d;\n      }\n    }\n  }\n  var newRect = (sp) => ({ data: new Float32Array(sp.size * sp.size * 3), size: sp.size });\n  function shrink(f, maxSide) {\n    const k = Math.max(1, Math.ceil(Math.max(f.width, f.height) / maxSide));\n    if (k === 1) return f;\n    const w = Math.floor(f.width / k), h = Math.floor(f.height / k), out = new Uint8ClampedArray(w * h * 4);\n    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {\n      let r = 0, g = 0, b = 0;\n      for (let j = 0; j < k; j++) for (let i = 0, p = ((y * k + j) * f.width + x * k) * 4; i < k; i++, p += 4) {\n        r += f.data[p];\n        g += f.data[p + 1];\n        b += f.data[p + 2];\n      }\n      const o = (y * w + x) * 4, n = k * k;\n      out[o] = r / n;\n      out[o + 1] = g / n;\n      out[o + 2] = b / n;\n      out[o + 3] = 255;\n    }\n    return { data: out, width: w, height: h, x0: f.x0, y0: f.y0, scale: f.scale / k };\n  }\n  function components(mask, w, h, minArea) {\n    const seen = new Uint8Array(mask.length), stack = new Int32Array(mask.length), out = [];\n    for (let s = 0; s < mask.length; s++) {\n      if (!mask[s] || seen[s]) continue;\n      let top = 0, n = 0, minX = w, maxX = 0, minY = h, maxY = 0, sx = 0, sy = 0;\n      stack[top++] = s;\n      seen[s] = 1;\n      const px = [];\n      while (top) {\n        const p = stack[--top], x = p % w, y = (p - x) / w;\n        n++;\n        sx += x;\n        sy += y;\n        px.push(p);\n        if (x < minX) minX = x;\n        if (x > maxX) maxX = x;\n        if (y < minY) minY = y;\n        if (y > maxY) maxY = y;\n        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {\n          const X = x + dx, Y = y + dy;\n          if (X < 0 || Y < 0 || X >= w || Y >= h) continue;\n          const q = Y * w + X;\n          if (mask[q] && !seen[q]) {\n            seen[q] = 1;\n            stack[top++] = q;\n          }\n        }\n      }\n      if (n >= minArea) out.push({ label: out.length + 1, area: n, minX, maxX, minY, maxY, cx: sx / n, cy: sy / n, pixels: Int32Array.from(px) });\n    }\n    return out;\n  }\n  function dilate(mask, w, h, r) {\n    const t = new Uint8Array(mask.length), o = new Uint8Array(mask.length);\n    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) for (let i = Math.max(0, x - r); i <= Math.min(w - 1, x + r); i++) t[y * w + i] = 1;\n    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (t[y * w + x]) for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++) o[j * w + x] = 1;\n    return o;\n  }\n  function erode(mask, w, h, r) {\n    const n = new Uint8Array(mask.length);\n    for (let i = 0; i < n.length; i++) n[i] = mask[i] ? 0 : 1;\n    const d = dilate(n, w, h, r);\n    for (let i = 0; i < n.length; i++) n[i] = d[i] ? 0 : 1;\n    return n;\n  }\n  var close = (m, w, h, r) => erode(dilate(m, w, h, r), w, h, r);\n\n  // src/vision/BoardDetectionEngine.ts\n  function classify(r, g, b) {\n    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;\n    if (mx > 45 && d > 26 && d / mx > 0.3) {\n      let h = mx === r ? (g - b) / d * 60 : mx === g ? 120 + (b - r) / d * 60 : 240 + (r - g) / d * 60;\n      if (h < 0) h += 360;\n      if (h < 24 || h > 335 || h < 38 && d / mx > 0.4) return 1 /* Red */;\n      if (h > 95 && h < 190) return 2 /* Green */;\n    }\n    if (mx < 85) return 3 /* Black */;\n    if (mn > 90) return 4 /* Light */;\n    return 0 /* Other */;\n  }\n  var TEMPLATE = [];\n  for (let i = 0; i < 20; i++) {\n    const red = i % 2 === 0;\n    for (const off of [-5, 0, 5]) {\n      for (const r of [103, 166]) TEMPLATE.push({ ...pointAt(r, i * 18 + off), want: red ? 1 /* Red */ : 2 /* Green */, w: 1 });\n      for (const r of [60, 135]) TEMPLATE.push({ ...pointAt(r, i * 18 + off), want: red ? 3 /* Black */ : 4 /* Light */, w: 0.6 });\n    }\n  }\n  for (let a = 0; a < 360; a += 45) TEMPLATE.push({ ...pointAt(11.5, a), want: 2 /* Green */, w: 1 });\n  TEMPLATE.push({ x: 0, y: 0, want: 1 /* Red */, w: 3 });\n  var TEMPLATE_SUM = TEMPLATE.reduce((s, t) => s + t.w, 0);\n  function fitEllipse(pts) {\n    if (pts.length < 5) return null;\n    let mx = 0, my = 0;\n    for (const p of pts) {\n      mx += p.x;\n      my += p.y;\n    }\n    mx /= pts.length;\n    my /= pts.length;\n    let s = 0;\n    for (const p of pts) s += Math.hypot(p.x - mx, p.y - my);\n    s = s / pts.length || 1;\n    const A = new Array(25).fill(0), B = new Array(5).fill(0);\n    for (const p of pts) {\n      const x = (p.x - mx) / s, y = (p.y - my) / s, v = [x * x, x * y, y * y, x, y];\n      for (let i = 0; i < 5; i++) {\n        B[i] += v[i];\n        for (let j = 0; j < 5; j++) A[i * 5 + j] += v[i] * v[j];\n      }\n    }\n    const q = solve(A, B);\n    if (!q) return null;\n    const [a, b, c, d, e] = q, disc = 4 * a * c - b * b;\n    if (disc <= 1e-9) return null;\n    const x0 = (b * e - 2 * c * d) / disc, y0 = (b * d - 2 * a * e) / disc;\n    const F = a * x0 * x0 + b * x0 * y0 + c * y0 * y0 + d * x0 + e * y0 - 1;\n    const m = (a + c) / 2, k = Math.hypot((a - c) / 2, b / 2), l1 = m + k, l2 = m - k;\n    if (-F / l1 <= 0 || -F / l2 <= 0) return null;\n    return { cx: x0 * s + mx, cy: y0 * s + my, a: Math.sqrt(-F / l2) * s, b: Math.sqrt(-F / l1) * s, t: 0.5 * Math.atan2(b, a - c) + Math.PI / 2 };\n  }\n  var ellipseRadius = (e, p) => {\n    const dx = p.x - e.cx, dy = p.y - e.cy, c = Math.cos(e.t), s = Math.sin(e.t);\n    return Math.hypot((dx * c + dy * s) / e.a, (-dx * s + dy * c) / e.b);\n  };\n  function fromEllipse(e, qx, qy, deg, mm) {\n    const c = Math.cos(e.t), s = Math.sin(e.t);\n    const E = [e.a * c, -e.b * s, e.cx, e.a * s, e.b * c, e.cy, 0, 0, 1];\n    const q = Math.hypot(qx, qy);\n    let T = [1, 0, 0, 0, 1, 0, 0, 0, 1];\n    if (q > 1e-9) {\n      const g = 1 / Math.sqrt(1 - q * q), a = Math.atan2(qy, qx) * 180 / Math.PI;\n      T = mul(mul(rotation(a), [g, 0, g * q, 0, 1, 0, g * q, 0, g]), rotation(-a));\n    }\n    const base = -e.t * 180 / Math.PI;\n    return mul(mul(mul(E, T), rotation(base + deg)), [1 / mm, 0, 0, 0, 1 / mm, 0, 0, 0, 1]);\n  }\n  function templateScore(cls, f, H) {\n    let s = 0;\n    for (const t of TEMPLATE) {\n      const p = apply(H, t.x, t.y), u = Math.round((p.x - f.x0) * f.scale - 0.5), v = Math.round((p.y - f.y0) * f.scale - 0.5);\n      if (u < 0 || v < 0 || u >= f.width || v >= f.height) continue;\n      if (cls[v * f.width + u] === t.want) s += t.w;\n    }\n    return s / TEMPLATE_SUM;\n  }\n  function lcg(seed) {\n    let s = seed >>> 0;\n    return () => (s = Math.imul(s, 1664525) + 1013904223 >>> 0) / 4294967296;\n  }\n  function detectBoard(frame) {\n    const f = shrink(frame, 960), { width: w, height: h } = f, cls = new Uint8Array(w * h);\n    for (let i = 0, p = 0; i < cls.length; i++, p += 4) cls[i] = classify(f.data[p], f.data[p + 1], f.data[p + 2]);\n    const centers = [];\n    let greens = 0;\n    for (const want of [2 /* Green */, 1 /* Red */]) {\n      const m = new Uint8Array(cls.length);\n      for (let i = 0; i < m.length; i++) m[i] = cls[i] === want ? 1 : 0;\n      const list = components(m, w, h, 12).filter((c) => c.area < w * h * 0.01).sort((a, b) => b.area - a.area).slice(0, 60);\n      for (const c of list) centers.push({ x: c.cx, y: c.cy });\n      if (want === 2 /* Green */) greens = centers.length;\n    }\n    if (centers.length < 8) return null;\n    const rnd = lcg(7), cands = [], minA = Math.min(w, h) * 0.08;\n    for (let it = 0; it < 9e3; it++) {\n      const pick = [], pool = it % 2 && greens >= 7 ? greens : centers.length;\n      while (pick.length < 5) {\n        const p = centers[Math.floor(rnd() * pool)];\n        if (!pick.includes(p)) pick.push(p);\n      }\n      const e = fitEllipse(pick);\n      if (!e || e.b < minA * 0.5 || e.a < minA || e.a > Math.max(w, h) || e.a / e.b > 3.5) continue;\n      const near = centers.filter((p) => Math.abs(ellipseRadius(e, p) - 1) < 0.035);\n      if (near.length < 8) continue;\n      const e2 = fitEllipse(near) ?? e;\n      if (cands.some((c) => Math.hypot(c.e.cx - e2.cx, c.e.cy - e2.cy) < 0.03 * e2.a && Math.abs(c.e.a / e2.a - 1) < 0.03 && Math.abs(c.e.b / e2.b - 1) < 0.03)) continue;\n      cands.push({ e: e2, n: near.length });\n    }\n    cands.sort((a, b) => b.n - a.n);\n    let best = null;\n    const toFull = [1 / f.scale, 0, f.x0 + 0.5 / f.scale, 0, 1 / f.scale, f.y0 + 0.5 / f.scale, 0, 0, 1];\n    for (const { e } of cands.slice(0, 14)) for (const mm of [166, 103]) {\n      let loc = { s: 0, qx: 0, qy: 0, d: 0 };\n      const test = (qx, qy, d) => {\n        if (Math.hypot(qx, qy) > 0.75) return;\n        const s = templateScore(cls, f, mul(toFull, fromEllipse(e, qx, qy, d, mm)));\n        if (s > loc.s) loc = { s, qx, qy, d };\n      };\n      for (let q = 0; q <= 0.6; q += 0.075) for (let k = 0; k < (q ? 16 : 1); k++) for (let d = 0; d < 36; d += 4) test(q * Math.cos(k * Math.PI / 8), q * Math.sin(k * Math.PI / 8), d);\n      for (let st = 0.04, sd = 2; st > 4e-3; st /= 2, sd /= 2) for (let r = 0; r < 3; r++) {\n        const c = { ...loc };\n        for (const a of [-st, 0, st]) for (const b of [-st, 0, st]) for (const d of [-sd, 0, sd]) test(c.qx + a, c.qy + b, c.d + d);\n      }\n      if (!best || loc.s > best.s) best = { H: mul(toFull, fromEllipse(e, loc.qx, loc.qy, loc.d, mm)), s: loc.s };\n    }\n    if (!best || best.s < 0.45) return null;\n    const H0 = best.H, c0 = apply(H0, 0, 0);\n    let H = H0, up = -Infinity;\n    for (let k = 0; k < 10; k++) {\n      const Hk = mul(H0, rotation(36 * k)), t = apply(Hk, 0, -170), v = (c0.y - t.y) / Math.hypot(t.x - c0.x, t.y - c0.y);\n      if (v > up) {\n        up = v;\n        H = Hk;\n      }\n    }\n    const fine = refineBoard(frame, H);\n    const good = fine && fine.edges >= 60 && fine.rms < 3;\n    H = good ? fine.H : H;\n    return { H: normalize(H), score: templateScore(cls, f, H), rms: fine?.rms ?? 99, edges: fine?.edges ?? 0 };\n  }\n  function refineBoard(frame, H0, iterations = 9) {\n    const sp = new RectSpace(1.6, 200), img = newRect(sp), S = sp.size;\n    let H = H0, rms = 99, edges = 0;\n    const at = (x, y, ch) => {\n      const u = Math.round(sp.toPx(x)), v = Math.round(sp.toPx(y));\n      return u < 0 || v < 0 || u >= S || v >= S ? 0 : img.data[(v * S + u) * 3 + ch];\n    };\n    const probe = (x, y, tx, ty, chroma) => {\n      let s = 0;\n      for (let k = -2; k <= 2; k++) {\n        const X = x + tx * k * 1.2, Y = y + ty * k * 1.2, r = at(X, Y, 0), g = at(X, Y, 1), b = at(X, Y, 2);\n        s += chroma ? Math.abs(r - g) : (r + g + b) / 3;\n      }\n      return s / 5;\n    };\n    for (let it = 0; it < iterations; it++) {\n      rectify(frame, H, sp, img);\n      const reach = it < 2 ? 9 : it < 4 ? 6 : 3.5;\n      const obs = [];\n      const find = (x, y, nx, ny, sign, chroma, min, limit = reach) => {\n        const st = 0.5, n = Math.round(limit / st), hw = 4, v = [];\n        for (let k = -n - hw; k < n + hw; k++) v.push(probe(x + nx * (k + 0.5) * st, y + ny * (k + 0.5) * st, -ny, nx, chroma));\n        let bd = 0, bv = -1;\n        const resp = [];\n        for (let k = 0; k <= 2 * n; k++) {\n          let a = 0, b = 0;\n          for (let j = 0; j < hw; j++) {\n            a += v[k + j];\n            b += v[k + hw + j];\n          }\n          const e = (b - a) / hw * sign;\n          resp.push(e);\n          if (e > bv) {\n            bv = e;\n            bd = k;\n          }\n        }\n        if (bv < min || bd === 0 || bd === 2 * n) return;\n        const l = resp[bd - 1], r = resp[bd + 1], den = l - 2 * bv + r, sub = den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (l - r) / den)) : 0;\n        obs.push({ x, y, nx, ny, d: (bd - n + sub) * st });\n      };\n      for (let i = 0; i < 20; i++) {\n        for (const off of [-5.5, 0, 5.5]) {\n          const u2 = pointAt(1, i * 18 + off);\n          const lim = Math.min(reach, 5);\n          find(u2.x * R.doubleOuter, u2.y * R.doubleOuter, u2.x, u2.y, -1, true, 9);\n          find(u2.x * R.doubleInner, u2.y * R.doubleInner, u2.x, u2.y, 1, true, 9, lim);\n          find(u2.x * R.tripleOuter, u2.y * R.tripleOuter, u2.x, u2.y, -1, true, 9, lim);\n          find(u2.x * R.tripleInner, u2.y * R.tripleInner, u2.x, u2.y, 1, true, 9, lim);\n        }\n        const u = pointAt(1, i * 18 + 9), s = i % 2 === 0 ? 1 : -1;\n        for (const r of [50, 70, 88, 118, 134, 150]) find(u.x * r, u.y * r, -u.y, u.x, s, false, 14, Math.min(reach, r * 0.12));\n      }\n      if (obs.length < 40) return null;\n      let q = new Array(8).fill(0);\n      const res = (o) => {\n        const L2 = 100, x = o.x / L2, y = o.y / L2;\n        return { v: [o.nx * x, o.nx * y, o.nx, o.ny * x, o.ny * y, o.ny, -(o.nx * x + o.ny * y) * x, -(o.nx * x + o.ny * y) * y], d: o.d };\n      };\n      const rows = obs.map(res);\n      let scale = 3;\n      for (let ir = 0; ir < 8; ir++) {\n        const A = new Array(64).fill(0), B = new Array(8).fill(0), errs = [];\n        for (const { v, d } of rows) {\n          let e = -d;\n          for (let i = 0; i < 8; i++) e += v[i] * q[i];\n          errs.push(Math.abs(e));\n          const t = e / (3 * scale), wt = Math.abs(t) < 1 ? (1 - t * t) ** 2 : 0;\n          for (let i = 0; i < 8; i++) {\n            B[i] += wt * v[i] * d;\n            for (let j = 0; j < 8; j++) A[i * 8 + j] += wt * v[i] * v[j];\n          }\n        }\n        for (let i = 0; i < 8; i++) A[i * 9] += 1e-6;\n        const n = solve(A, B);\n        if (!n) return null;\n        q = n;\n        errs.sort((a, b) => a - b);\n        scale = Math.max(0.35, 1.48 * errs[errs.length >> 1]);\n      }\n      let sum = 0, cnt = 0;\n      for (const { v, d } of rows) {\n        let e = -d;\n        for (let i = 0; i < 8; i++) e += v[i] * q[i];\n        if (Math.abs(e) < 3 * scale) {\n          sum += e * e;\n          cnt++;\n        }\n      }\n      rms = Math.sqrt(sum / Math.max(1, cnt));\n      edges = cnt;\n      const L = 100;\n      H = mul(H, [1 + q[0] / L, q[1] / L, q[2], q[3] / L, 1 + q[4] / L, q[5], q[6] / (L * L), q[7] / (L * L), 1]);\n    }\n    return { H: normalize(H), rms, edges };\n  }\n\n  // src/core/DartScoringEngine.ts\n  function makeScore(segment, multiplier) {\n    if (segment === 0 || multiplier === 0) return { segment: 0, multiplier: 0, value: 0, label: "Miss" };\n    if (segment === 25) {\n      if (multiplier === 3) throw new Error("There is no triple bull");\n      return multiplier === 2 ? { segment, multiplier, value: 50, label: "Bull" } : { segment, multiplier, value: 25, label: "25" };\n    }\n    if (!Number.isInteger(segment) || segment < 1 || segment > 20) throw new Error(`Invalid segment ${segment}`);\n    return { segment, multiplier, value: segment * multiplier, label: `${["", "S", "D", "T"][multiplier]}${segment}` };\n  }\n  function scoreAt(x, y) {\n    const radius = Math.hypot(x, y), angle = angleOf(x, y);\n    const index = Math.floor((angle + 9) % 360 / 18);\n    const n = SECTORS[index];\n    let ring, s;\n    if (radius <= R.innerBull) {\n      ring = "innerBull";\n      s = makeScore(25, 2);\n    } else if (radius <= R.outerBull) {\n      ring = "outerBull";\n      s = makeScore(25, 1);\n    } else if (radius < R.tripleInner) {\n      ring = "innerSingle";\n      s = makeScore(n, 1);\n    } else if (radius <= R.tripleOuter) {\n      ring = "triple";\n      s = makeScore(n, 3);\n    } else if (radius < R.doubleInner) {\n      ring = "outerSingle";\n      s = makeScore(n, 1);\n    } else if (radius <= R.doubleOuter) {\n      ring = "double";\n      s = makeScore(n, 2);\n    } else {\n      ring = "miss";\n      s = makeScore(0, 0);\n    }\n    let d = Infinity;\n    for (const r of [R.innerBull, R.outerBull, R.tripleInner, R.tripleOuter, R.doubleInner, R.doubleOuter]) d = Math.min(d, Math.abs(radius - r));\n    if (radius > R.outerBull && radius <= R.doubleOuter) {\n      const off = Math.abs((angle + 9) % 18);\n      d = Math.min(d, radius * Math.sin(Math.min(off, 18 - off) * Math.PI / 180));\n    }\n    return { ...s, ring, radius, angle, boundaryDistance: d };\n  }\n\n  // src/vision/ImpactPointEstimator.ts\n  var DART_LENGTH = 145;\n  var TIP_BIAS = 0.8;\n  var ImpactPointEstimator = class {\n    camera;\n    sp;\n    constructor(sp, H, width, height) {\n      this.sp = sp;\n      this.camera = cameraPosition(H, width, height);\n    }\n    /** Where the flight end of a dart that sits perpendicular in the board at `tip` appears. */\n    tailOffset(tip, h = DART_LENGTH) {\n      const k = h / Math.max(60, this.camera.z - h);\n      return { x: (tip.x - this.camera.x) * k, y: (tip.y - this.camera.y) * k };\n    }\n    /**\n     * @param pixels  mask pixels that belong to the dart\n     * @param solid  difference image (0..255) without shadows, used to follow the thin tip beyond the mask\n     * @param all  difference image that still contains shadows\n     * @param low  lowest strength that still counts as dart\n     */\n    estimate(pixels, solid, all, low) {\n      const { sp } = this, S = sp.size, n = pixels.length;\n      if (n < 30) return null;\n      let cx = 0, cy = 0;\n      for (const p of pixels) {\n        cx += p % S;\n        cy += Math.floor(p / S);\n      }\n      cx /= n;\n      cy /= n;\n      let xx = 0, xy = 0, yy = 0;\n      for (const p of pixels) {\n        const x = p % S - cx, y = Math.floor(p / S) - cy;\n        xx += x * x;\n        xy += x * y;\n        yy += y * y;\n      }\n      let ang = 0.5 * Math.atan2(2 * xy, xx - yy);\n      const c = { x: sp.toMm(cx), y: sp.toMm(cy) };\n      const expect = this.tailOffset(c), expLen = Math.hypot(expect.x, expect.y);\n      let best = null, bestScore = -Infinity;\n      const starts = [ang, ang + Math.PI];\n      if (expLen > 25) starts.push(Math.atan2(expect.y, expect.x));\n      for (const start of starts) {\n        const f = this.fitFrom(pixels, cx, cy, start, solid, all, low);\n        if (!f) continue;\n        const align = expLen > 1 ? (f.dir.x * expect.x + f.dir.y * expect.y) / expLen : 0;\n        const score = align * Math.min(1.6, expLen / 45) + f.taper + Math.min(f.narrow, 60) / 100 - Math.min(f.resid, 4) * 0.1;\n        if (score > bestScore) {\n          bestScore = score;\n          best = this.rate(f, align, expLen);\n        }\n      }\n      return best;\n    }\n    /** `a` points from the tip to the flight. */\n    fitFrom(pixels, cx, cy, a, solid, all, low) {\n      const { sp } = this, S = sp.size, k = sp.pxPerMm;\n      let ux = Math.cos(a), uy = Math.sin(a), ox = cx, oy = cy;\n      let len = 0, width = 0, narrow = 0, resid = 0, taper = 0, tmin = 0, used = 0;\n      for (let it = 0; it < 4; it++) {\n        let lo = Infinity, hi = -Infinity;\n        for (const p of pixels) {\n          const t = (p % S - ox) * ux + (Math.floor(p / S) - oy) * uy;\n          if (t < lo) lo = t;\n          if (t > hi) hi = t;\n        }\n        const step = 2 * k / 2, bins = Math.max(1, Math.ceil((hi - lo) / step));\n        const cnt = new Float32Array(bins), sum = new Float32Array(bins), mn = new Float32Array(bins).fill(1e9), mx = new Float32Array(bins).fill(-1e9);\n        for (const p of pixels) {\n          const dx = p % S - ox, dy = Math.floor(p / S) - oy, b = Math.min(bins - 1, Math.floor((dx * ux + dy * uy - lo) / step)), s = -dx * uy + dy * ux;\n          cnt[b]++;\n          sum[b] += s;\n          if (s < mn[b]) mn[b] = s;\n          if (s > mx[b]) mx[b] = s;\n        }\n        const w = Array.from(cnt, (v, i) => v ? mx[i] - mn[i] + 1 : 0), ws = w.filter((v) => v > 0).sort((p, q) => p - q);\n        width = ws[Math.floor(ws.length * 0.95)] / k;\n        len = (hi - lo) / k;\n        tmin = lo;\n        const bare = width < 15 && hi - lo > 4 * width * k;\n        const limit = bare ? width * 1.3 * k : Math.max(3.2 * k, Math.min(0.5 * width * k, 13 * k));\n        let end2 = bins;\n        for (let b = 0, wide = 0; b < bins; b++) {\n          wide = w[b] > limit * 1.25 ? wide + 1 : 0;\n          if (wide * step > 5 * k && b * step > 0.12 * (hi - lo)) {\n            end2 = b - wide + 1;\n            break;\n          }\n        }\n        let sw = 0, st = 0, ss = 0, stt = 0, sts = 0;\n        used = 0;\n        const take = [];\n        for (let b = 0; b < end2; b++) if (cnt[b] && w[b] <= limit) {\n          const t = lo + (b + 0.5) * step, s = sum[b] / cnt[b];\n          take.push([t, s, 1]);\n        }\n        const slender = take.length * step;\n        if (slender < 12 * k) {\n          take.length = 0;\n          for (let b = 0; b < bins; b++) if (cnt[b]) take.push([lo + (b + 0.5) * step, sum[b] / cnt[b], 1]);\n        }\n        let A = 0, B = 0;\n        for (let r = 0; r < 4; r++) {\n          sw = st = ss = stt = sts = 0;\n          for (const q of take) {\n            const e = r ? q[1] - (A + B * q[0]) : 0, wt = r ? 1 / (1 + (e / (0.9 * k)) ** 2) : 1;\n            sw += wt;\n            st += wt * q[0];\n            ss += wt * q[1];\n            stt += wt * q[0] * q[0];\n            sts += wt * q[0] * q[1];\n          }\n          const den = sw * stt - st * st;\n          if (Math.abs(den) < 1e-6) break;\n          B = (sw * sts - st * ss) / den;\n          A = (ss - B * st) / sw;\n        }\n        resid = Math.sqrt(take.reduce((s, q) => s + Math.min(9 * k * k, (q[1] - A - B * q[0]) ** 2), 0) / Math.max(1, take.length)) / k;\n        narrow = slender / k;\n        used = take.length;\n        ox += -uy * A;\n        oy += ux * A;\n        const na = Math.atan2(uy, ux) + Math.atan(B);\n        ux = Math.cos(na);\n        uy = Math.sin(na);\n        const third = Math.max(1, Math.floor(bins * 0.35)), avg = (s, e) => {\n          let v = 0, m = 0;\n          for (let i = s; i < e; i++) if (w[i]) {\n            v += w[i];\n            m++;\n          }\n          return m ? v / m : 0;\n        };\n        const front = avg(0, third), back = avg(bins - third, bins);\n        taper = (back - front) / Math.max(back, front, 1);\n      }\n      if (used < 3) return null;\n      const val = (strength, t) => {\n        let m = 0;\n        for (let s = -1; s <= 1; s++) {\n          const x = Math.round(ox + ux * t - uy * s), y = Math.round(oy + uy * t + ux * s);\n          if (x >= 0 && y >= 0 && x < S && y < S) m = Math.max(m, strength[y * S + x]);\n        }\n        return m;\n      };\n      const trace = (strength) => {\n        let last2 = tmin + Math.min(12 * k, len * k * 0.3), gap = 0, run = 0;\n        for (let t = last2; gap <= 4 * k && t > tmin - 60 * k; t -= 0.5) {\n          if (val(strength, t) < low) {\n            gap += 0.5;\n            run = 0;\n            continue;\n          }\n          run += 0.5;\n          if (gap <= 0.5 || run >= 2 * k) {\n            last2 = t;\n            gap = 0;\n          }\n        }\n        return last2;\n      };\n      const point = (t) => ({ x: sp.toMm(ox + ux * t), y: sp.toMm(oy + uy * t) });\n      const end = tmin + len * k, misfit = (t) => {\n        const e = this.tailOffset(point(t));\n        return Math.abs(Math.hypot(e.x, e.y) - (end - t) / k);\n      };\n      let last = trace(solid), unsure = 0;\n      const far = trace(all);\n      if (last - far > 1.5 * k) {\n        if (misfit(far) + 6 < misfit(last)) last = far;\n        unsure = Math.min((last - far) / k || 6, 60);\n      }\n      last += TIP_BIAS * k;\n      return { tip: point(last), dir: { x: ux, y: uy }, length: len + Math.max(0, (tmin - last) / k), width, narrow, resid, taper, unsure };\n    }\n    rate(f, align, expLen) {\n      const reasons = [];\n      let c = 1;\n      const cut = (factor, why) => {\n        c *= factor;\n        reasons.push(why);\n      };\n      if (f.narrow < 12) cut(0.45, "shaft not visible");\n      else if (f.narrow < 25) cut(0.8, "only a short piece of the shaft is visible");\n      if (f.resid > 2.2) cut(0.6, "the shape is not straight");\n      if (f.length < 0.45 * expLen) cut(0.6, "dart is partly hidden");\n      if (f.length > 2.6 * expLen + 90) cut(0.6, "longer than a dart");\n      if (expLen < 42) cut(0.5, "camera looks too straight at the board");\n      if (expLen > 40 && align < 0.35) cut(0.5, "unusual direction");\n      if (f.taper < -0.25 && expLen < 60) cut(0.7, "tip and flight are hard to tell apart");\n      let { tip } = f, estimated = false;\n      if (f.narrow < 12 && f.length < 0.6 * Math.max(expLen, 25)) {\n        const mid = { x: f.tip.x + f.dir.x * f.length / 2, y: f.tip.y + f.dir.y * f.length / 2 }, z = this.camera.z, k = (z - 125) / z;\n        tip = { x: this.camera.x + (mid.x - this.camera.x) * k, y: this.camera.y + (mid.y - this.camera.y) * k };\n        estimated = true;\n        c = Math.min(c, 0.3);\n        reasons.push("tip hidden by the flight, position estimated");\n      }\n      return { tip, dir: f.dir, length: f.length, confidence: c, estimated, reasons };\n    }\n  };\n\n  // src/vision/registration.ts\n  function register(ref, cur, sp) {\n    const f = 2, n = Math.floor(sp.size / f);\n    const small = (r) => {\n      const o = new Float32Array(n * n), S = r.size, d = r.data;\n      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {\n        let s = 0;\n        for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) {\n          const p = ((y * f + j) * S + x * f + i) * 3;\n          s += d[p] + d[p + 1] + d[p + 2];\n        }\n        o[y * n + x] = s / (3 * f * f);\n      }\n      return o;\n    };\n    const A = small(ref), B = small(cur);\n    const mm = (v) => (v + 0.5) * f / sp.pxPerMm - sp.halfMm;\n    const pts = [];\n    for (let y = 3; y < n - 3; y++) for (let x = 3; x < n - 3; x++) {\n      const r = Math.hypot(mm(x), mm(y));\n      if (r > 172) continue;\n      const p = y * n + x, gx = A[p + 1] - A[p - 1], gy = A[p + n] - A[p - n];\n      if (gx * gx + gy * gy > 500) pts.push(p);\n    }\n    let q = [0, 0, 0, 0, 0, 0], agreement = 0;\n    const pxmm = sp.pxPerMm / f;\n    for (let it = 0; it < 7; it++) {\n      const M = new Array(36).fill(0), b = new Array(6).fill(0);\n      let ok = 0;\n      const errs = [], rows = [];\n      for (let k = it % 3; k < pts.length; k += 3) {\n        const p = pts[k], x = p % n, y = (p - x) / n, X = mm(x) / 100, Y = mm(y) / 100;\n        const dx = (q[0] * X + q[1] * Y + q[2]) * pxmm, dy = (q[3] * X + q[4] * Y + q[5]) * pxmm;\n        const u = x + dx, v = y + dy, iu = Math.floor(u), iv = Math.floor(v);\n        if (iu < 1 || iv < 1 || iu >= n - 2 || iv >= n - 2) continue;\n        const fu = u - iu, fv = v - iv, i = iv * n + iu;\n        const val = (B[i] * (1 - fu) + B[i + 1] * fu) * (1 - fv) + (B[i + n] * (1 - fu) + B[i + n + 1] * fu) * fv;\n        const gx = (A[p + 1] - A[p - 1]) / 2 * pxmm, gy = (A[p + n] - A[p - n]) / 2 * pxmm;\n        const e = A[p] - val;\n        errs.push(Math.abs(e));\n        rows.push([gx * X, gx * Y, gx, gy * X, gy * Y, gy, e]);\n      }\n      if (rows.length < 200) return { G: [1, 0, 0, 0, 1, 0, 0, 0, 1], shift: 0, agreement: 0 };\n      const sorted = errs.slice().sort((a, b2) => a - b2), sc = Math.max(4, 1.48 * sorted[sorted.length >> 1]);\n      rows.forEach((r, k) => {\n        const t = errs[k] / (3 * sc), w = t < 1 ? (1 - t * t) ** 2 : 0;\n        if (errs[k] < 22) ok++;\n        if (!w) return;\n        for (let i = 0; i < 6; i++) {\n          b[i] += w * r[i] * r[6];\n          for (let j = 0; j < 6; j++) M[i * 6 + j] += w * r[i] * r[j];\n        }\n      });\n      agreement = ok / rows.length;\n      for (let i = 0; i < 6; i++) M[i * 7] += 1e-3;\n      const d = solve(M, b);\n      if (!d) break;\n      q = q.map((v, i) => v + d[i]);\n      if (Math.max(...d.map(Math.abs)) < 0.01) break;\n    }\n    let shift = 0;\n    for (let a = 0; a < 8; a++) {\n      const X = 1.7 * Math.cos(a * Math.PI / 4), Y = 1.7 * Math.sin(a * Math.PI / 4);\n      shift = Math.max(shift, Math.hypot(q[0] * X + q[1] * Y + q[2], q[3] * X + q[4] * Y + q[5]));\n    }\n    return { G: [1 + q[0] / 100, q[1] / 100, q[2], q[3] / 100, 1 + q[4] / 100, q[5], 0, 0, 1], shift, agreement };\n  }\n\n  // src/vision/DartDetectionEngine.ts\n  var DEFAULT_OPTIONS = { settleMs: 350, sensitivity: 26, frames: 3 };\n  var DartDetectionEngine = class {\n    opts;\n    sp = new RectSpace(2, 240);\n    H;\n    width;\n    height;\n    estimator;\n    base = null;\n    ref = null;\n    frames = [];\n    known = [];\n    nextId = 1;\n    state = "learning";\n    resting = "learning";\n    // cheap monitor\n    prev = null;\n    lowRef = null;\n    roi = null;\n    roiCount = 0;\n    stillSince = -1;\n    pending = true;\n    misses = 0;\n    attempts = [];\n    stillAgain = false;\n    debug = null;\n    constructor(H, width, height, opts = {}) {\n      this.H = H;\n      this.width = width;\n      this.height = height;\n      this.opts = { ...DEFAULT_OPTIONS, ...opts };\n      this.estimator = new ImpactPointEstimator(this.sp, H, width, height);\n    }\n    get darts() {\n      return this.known;\n    }\n    get camera() {\n      return this.estimator.camera;\n    }\n    /** Take the next still picture as the empty board. */\n    resetBaseline() {\n      this.base = this.ref = null;\n      this.known = [];\n      this.frames = [];\n      this.pending = true;\n      this.misses = 0;\n      this.attempts = [];\n      this.state = this.resting = "learning";\n      this.stillSince = -1;\n    }\n    /**\n     * Cheap test on a small picture (about 480 px wide), 8-15 times per second. No full picture is needed\n     * until the board has changed and is still again.\n     */\n    pushLow(f, t) {\n      const n = f.width * f.height, g = new Float32Array(n);\n      if (!this.roi || this.roi.length !== n) this.buildRoi(f);\n      const roi = this.roi;\n      for (let i = 0, p = 0; i < n; i++, p += 4) g[i] = (f.data[p] + f.data[p + 1] + f.data[p + 2]) / 3;\n      const motion = this.prev ? this.changed(g, this.prev, roi, 16) : 1;\n      this.prev = g;\n      if (motion > 22e-4) {\n        this.stillSince = -1;\n        this.frames = [];\n        if (this.state !== "learning") this.state = "motion";\n      } else if (this.stillSince < 0 || this.stillAgain) this.stillSince = t;\n      this.stillAgain = false;\n      if (this.stillSince >= 0) {\n        if (!this.pending && this.lowRef && this.changed(g, this.lowRef, roi, 16) > 8e-4) this.pending = true;\n        if (!this.pending) this.state = this.resting;\n      }\n      const wants = this.pending && this.stillSince >= 0 && t - this.stillSince >= this.opts.settleMs;\n      if (wants && this.state !== "learning") this.state = "evaluating";\n      return { state: this.state, wantsFull: wants, events: [], motion };\n    }\n    /** Full-resolution picture, requested through `wantsFull`. */\n    pushFull(f) {\n      if (this.stillSince < 0) return { state: this.state, wantsFull: false, events: [], motion: 0 };\n      this.frames.push(f);\n      if (this.frames.length < this.opts.frames) return { state: this.state, wantsFull: true, events: [], motion: 0 };\n      const frames = this.frames;\n      this.frames = [];\n      this.pending = false;\n      this.lowRef = this.prev;\n      const events = this.evaluate(frames);\n      this.state = this.resting;\n      return { state: this.state, wantsFull: false, events, motion: 0 };\n    }\n    buildRoi(f) {\n      const back = inv(this.H), m = new Uint8Array(f.width * f.height);\n      let c = 0;\n      for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) {\n        const p = apply(back, (x + 0.5) / f.scale + f.x0, (y + 0.5) / f.scale + f.y0);\n        if (Math.hypot(p.x, p.y) < 215) {\n          m[y * f.width + x] = 1;\n          c++;\n        }\n      }\n      this.roi = m;\n      this.roiCount = Math.max(1, c);\n      this.prev = null;\n    }\n    /** Share of the board area that differs, after compensating a global change of brightness. */\n    changed(a, b, roi, thr) {\n      let sa = 0, sb = 0;\n      for (let i = 0; i < a.length; i += 3) if (roi[i]) {\n        sa += a[i];\n        sb += b[i];\n      }\n      const k = sb > 0 ? Math.max(0.7, Math.min(1.4, sa / sb)) : 1;\n      let c = 0;\n      for (let i = 0; i < a.length; i++) if (roi[i] && Math.abs(a[i] - b[i] * k) > thr) c++;\n      return c / this.roiCount;\n    }\n    average(frames, H) {\n      const r = newRect(this.sp);\n      frames.forEach((f, i) => rectify(f, H, this.sp, r, 1 / frames.length, i === 0));\n      return r;\n    }\n    evaluate(frames) {\n      const t0 = performance.now(), { sp } = this, S = sp.size;\n      if (!this.base || !this.ref) {\n        this.base = this.average(frames, this.H);\n        this.ref = this.base;\n        this.resting = "ready";\n        return [{ type: "baseline" }];\n      }\n      const reg = register(this.ref, this.average(frames.slice(0, 1), this.H), sp);\n      const bad = reg.agreement < 0.45 || reg.shift > 12;\n      if (bad) {\n        this.misses++;\n        this.pending = this.misses < 4;\n        this.stillSince = -1;\n        if (this.misses < 4) {\n          this.resting = "obstructed";\n          return [];\n        }\n        this.resting = "camera-moved";\n        return [{ type: "camera-moved", shift: reg.shift }];\n      }\n      this.misses = 0;\n      const H = reg.shift > 0.15 ? mul(this.H, reg.G) : this.H;\n      let cur = this.average(frames, H);\n      const dRef = this.difference(cur, this.ref), dBase = this.ref === this.base ? dRef : this.difference(cur, this.base);\n      const hi = this.opts.sensitivity, lo = hi * 0.5, inside = this.inside();\n      const gone = this.known.map((k) => {\n        let c = 0;\n        for (const p of k.mask) if (dBase.d[p] < lo) c++;\n        return c / Math.max(1, k.mask.length);\n      });\n      const px2 = sp.pxPerMm ** 2;\n      const segment = (d) => {\n        const m = new Uint8Array(S * S);\n        for (let i = 0; i < m.length; i++) if (inside[i] && d[i] > hi && dBase.d[i] > lo) m[i] = 1;\n        const closed2 = close(m, S, S, 2);\n        return { closed: closed2, comps: components(closed2, S, S, 14 * px2) };\n      };\n      let { closed, comps } = segment(dRef.solid);\n      if (comps.reduce((s, c) => s + c.area, 0) < 90 * px2) ({ closed, comps } = segment(dRef.d));\n      const area = comps.reduce((s, c) => s + c.area, 0) / px2, largest = comps.reduce((s, c) => Math.max(s, c.area), 0) / px2;\n      const debug = (note) => {\n        this.debug = { size: S, pxPerMm: sp.pxPerMm, strength: dRef.solid, mask: closed, shift: reg.shift, gain: dRef.gain, cleared: gone.length ? Math.min(...gone) : 1, ms: performance.now() - t0, note };\n      };\n      if (area > 26e3 || largest > 15e3) {\n        debug("covered");\n        this.resting = "obstructed";\n        return [];\n      }\n      if (this.known.length && gone.every((v) => v > 0.7)) {\n        debug("all darts removed");\n        this.known = [];\n        this.base = this.ref = cur;\n        this.resting = "ready";\n        return [{ type: "cleared" }];\n      }\n      const pulled = gone.filter((v) => v > 0.7).length;\n      const events = [], fresh = [];\n      for (const px of this.group(comps)) {\n        const fit = this.estimator.estimate(px, dRef.solid, dRef.d, Math.max(lo, 11));\n        const mm2 = px.length / px2;\n        if (!fit || mm2 < 90 || fit.length < 22 && !fit.estimated) {\n          if (mm2 > 180) events.push({ type: "unclear", reason: "Change without the shape of a dart" });\n          continue;\n        }\n        let confidence = fit.confidence;\n        const reasons = [...fit.reasons];\n        if (mm2 > 7500) {\n          confidence *= 0.5;\n          reasons.push("several darts may overlap");\n        }\n        const near = this.known.find((k) => Math.hypot(k.tip.x - fit.tip.x, k.tip.y - fit.tip.y) < 2.5);\n        if (near) {\n          confidence *= 0.7;\n          reasons.push("very close to another dart");\n        }\n        const hidden = [0, 4, 8].some((d) => this.known.some((k) => this.covers(k, { x: fit.tip.x - fit.dir.x * d, y: fit.tip.y - fit.dir.y * d })));\n        if (hidden) {\n          confidence *= 0.5;\n          reasons.push("tip may be hidden behind another dart");\n        }\n        const score = scoreAt(fit.tip.x, fit.tip.y);\n        if (score.boundaryDistance < 2) {\n          confidence *= score.boundaryDistance < 1 ? 0.5 : 0.85;\n          reasons.push("close to a wire");\n        }\n        fresh.push({ id: 0, tip: fit.tip, dir: fit.dir, length: fit.length, score, confidence, reasons, hull: hull(px, sp), image: apply(H, fit.tip.x, fit.tip.y), mask: px });\n      }\n      for (let i = fresh.length - 1; i >= 0; i--) {\n        const b = fresh[i], st = stats(b.mask, S), cx = sp.toMm(st.x), cy = sp.toMm(st.y);\n        if (fresh.some((a, j) => {\n          if (j === i || a.confidence < b.confidence) return false;\n          const vx = cx - a.tip.x, vy = cy - a.tip.y, l = Math.hypot(vx, vy), e = this.estimator.tailOffset(a.tip), el = Math.hypot(e.x, e.y);\n          const ahead = (b.tip.x - a.tip.x) * a.dir.x + (b.tip.y - a.tip.y) * a.dir.y;\n          return ahead > 8 && l < 1.5 * el + 25 && (vx * a.dir.x + vy * a.dir.y) / l > 0.92;\n        })) fresh.splice(i, 1);\n      }\n      if (fresh.some((d) => d.confidence >= 0.35)) {\n        for (let i = fresh.length - 1; i >= 0; i--) if (fresh[i].confidence < 0.35) fresh.splice(i, 1);\n      }\n      const worst = fresh.length ? Math.min(...fresh.map((d) => d.confidence)) : 1;\n      if (fresh.length && !pulled && worst < 0.55 && this.attempts.length < 2) {\n        this.attempts.push({ fresh, cur, worst });\n        this.pending = true;\n        this.stillAgain = true;\n        this.resting = "evaluating";\n        debug("measuring again");\n        return [];\n      }\n      const better = this.attempts.reduce((a, b) => b.fresh.length === fresh.length && b.worst > (a?.worst ?? worst) ? b : a, null);\n      this.attempts = [];\n      if (better && fresh.length) {\n        fresh.splice(0, fresh.length, ...better.fresh);\n        cur = better.cur;\n      }\n      if (pulled && !fresh.some((d) => d.confidence > 0.5)) {\n        debug("darts are being removed");\n        this.resting = "removing";\n        return [];\n      }\n      for (let i = 0; i < gone.length; i++) if (gone[i] > 0.5) {\n        const k = this.known[i], j = fresh.findIndex((d) => Math.hypot(d.tip.x - k.tip.x, d.tip.y - k.tip.y) < 14);\n        if (j >= 0) {\n          k.mask = fresh[j].mask;\n          k.hull = fresh[j].hull;\n          fresh.splice(j, 1);\n        }\n      }\n      for (const d of fresh.sort((a, b) => b.confidence - a.confidence).slice(0, 3)) {\n        d.id = this.nextId++;\n        this.known.push(d);\n        const { mask: _mask, ...pub } = d;\n        events.push({ type: "dart", dart: pub });\n      }\n      debug(events.length ? "" : "no dart in the change");\n      this.ref = cur;\n      if (!this.known.length) {\n        if (!events.length) this.base = cur;\n        this.resting = "ready";\n      } else this.resting = "waiting";\n      return events;\n    }\n    insideMask = null;\n    inside() {\n      if (this.insideMask) return this.insideMask;\n      const S = this.sp.size, m = new Uint8Array(S * S);\n      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {\n        const X = this.sp.toMm(x), Y = this.sp.toMm(y);\n        if (Math.hypot(X, Y) > 237) continue;\n        const p = apply(this.H, X, Y);\n        if (p.x > 2 && p.y > 2 && p.x < this.width - 3 && p.y < this.height - 3) m[y * S + x] = 1;\n      }\n      return this.insideMask = m;\n    }\n    covers(k, tip) {\n      const S = this.sp.size, x = Math.round(this.sp.toPx(tip.x)), y = Math.round(this.sp.toPx(tip.y));\n      let c = 0;\n      for (const p of k.mask) if (Math.abs(p % S - x) <= 3 && Math.abs(Math.floor(p / S) - y) <= 3) c++;\n      return c > 24;\n    }\n    /**\n     * Colour difference that ignores what a dart does not cause: brightness changes (gain per colour, per region),\n     * and sub-pixel misalignment at wires (minimum over neighbours). Shadows are kept apart from solid changes.\n     */\n    difference(cur, ref) {\n      const S = cur.size, A = cur.data, B = ref.data, B0 = 50, cells = Math.ceil(S / B0), gain = new Float32Array(cells * cells * 3), all = [[], [], []];\n      const ratios = Array.from({ length: cells * cells * 3 }, () => []);\n      for (let y = 2; y < S; y += 4) for (let x = 2; x < S; x += 4) {\n        const p = (y * S + x) * 3, c = (Math.floor(y / B0) * cells + Math.floor(x / B0)) * 3;\n        for (let k = 0; k < 3; k++) if (B[p + k] > 25 && B[p + k] < 245 && A[p + k] < 250) {\n          const r = A[p + k] / B[p + k];\n          ratios[c + k].push(r);\n          all[k].push(r);\n        }\n      }\n      const med = (v2, d2) => v2.length < 12 ? d2 : v2.sort((a, b) => a - b)[v2.length >> 1];\n      const global = all.map((v2) => med(v2, 1));\n      for (let i = 0; i < gain.length; i++) {\n        const g = global[i % 3];\n        gain[i] = Math.max(g * 0.88, Math.min(g * 1.12, med(ratios[i], g)));\n      }\n      const d = new Float32Array(S * S), solid = new Float32Array(S * S), v = new Float32Array(S * S * 3);\n      for (let y = 0; y < S; y++) {\n        const fy = Math.max(0, Math.min(cells - 1.001, y / B0 - 0.5)), iy = Math.floor(fy), ty = fy - iy;\n        for (let x = 0; x < S; x++) {\n          const fx = Math.max(0, Math.min(cells - 1.001, x / B0 - 0.5)), ix = Math.floor(fx), tx = fx - ix, c = (iy * cells + ix) * 3, p = (y * S + x) * 3;\n          for (let k = 0; k < 3; k++) {\n            const g = (gain[c + k] * (1 - tx) + gain[c + 3 + k] * tx) * (1 - ty) + (gain[c + cells * 3 + k] * (1 - tx) + gain[c + cells * 3 + 3 + k] * tx) * ty;\n            v[p + k] = Math.min(255, B[p + k] * g);\n          }\n        }\n      }\n      const nb = [0, 3, -3, S * 3, -S * 3];\n      for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) {\n        const i = y * S + x, p = i * 3, r = A[p], g = A[p + 1], b = A[p + 2];\n        let best = 1e9;\n        for (const o of nb) {\n          const q2 = p + o, e = Math.max(Math.abs(r - v[q2]), Math.abs(g - v[q2 + 1]), Math.abs(b - v[q2 + 2]));\n          if (e < best) {\n            best = e;\n            if (e < 8) break;\n          }\n        }\n        d[i] = best;\n        if (best <= 10) continue;\n        const v0 = v[p], v1 = v[p + 1], v2 = v[p + 2], n2 = v0 * v0 + v1 * v1 + v2 * v2, q = (r * v0 + g * v1 + b * v2) / (n2 || 1);\n        const left = Math.max(Math.abs(r - q * v0), Math.abs(g - q * v1), Math.abs(b - q * v2));\n        const burnt = Math.min(v0, v1, v2) > 232 && q < 0.72;\n        if (burnt || !(q > 0.3 && q < 0.97 && left < Math.max(9, 0.055 * Math.sqrt(n2)))) solid[i] = best;\n      }\n      return { d, solid, gain: global };\n    }\n    /** Joins fragments that lie on one line: wires, highlights and grips often cut a dart into pieces. */\n    group(comps) {\n      const S = this.sp.size, k = this.sp.pxPerMm, rest = comps.slice().sort((a, b) => b.area - a.area), out = [];\n      while (rest.length) {\n        let px = rest.shift().pixels, again = true;\n        while (again) {\n          again = false;\n          for (let i = 0; i < rest.length; i++) if (joins(px, rest[i].pixels, S, k, (p) => this.estimator.tailOffset(p))) {\n            px = concat(px, rest[i].pixels);\n            rest.splice(i, 1);\n            again = true;\n            break;\n          }\n        }\n        out.push(px);\n      }\n      return out;\n    }\n  };\n  var concat = (a, b) => {\n    const r = new Int32Array(a.length + b.length);\n    r.set(a);\n    r.set(b, a.length);\n    return r;\n  };\n  function stats(px, S) {\n    let x = 0, y = 0;\n    for (const p of px) {\n      x += p % S;\n      y += Math.floor(p / S);\n    }\n    x /= px.length;\n    y /= px.length;\n    let a = 0, b = 0, c = 0;\n    for (const p of px) {\n      const u = p % S - x, v = Math.floor(p / S) - y;\n      a += u * u;\n      b += u * v;\n      c += v * v;\n    }\n    a /= px.length;\n    b /= px.length;\n    c /= px.length;\n    const m = (a + c) / 2, d = Math.hypot((a - c) / 2, b), t = 0.5 * Math.atan2(2 * b, a - c);\n    return { x, y, ux: Math.cos(t), uy: Math.sin(t), l: Math.sqrt(m + d), s: Math.sqrt(Math.max(0.1, m - d)) };\n  }\n  function joins(A, B, S, k, tail) {\n    const a = stats(A, S), b = stats(B, S);\n    let gap = Infinity;\n    const sa = Math.max(1, Math.floor(A.length / 150)), sb = Math.max(1, Math.floor(B.length / 150));\n    for (let i = 0; i < A.length; i += sa) for (let j = 0; j < B.length; j += sb) gap = Math.min(gap, Math.hypot(A[i] % S - B[j] % S, Math.floor(A[i] / S) - Math.floor(B[j] / S)));\n    if (gap < 4 * k) return true;\n    const from = tail({ x: a.x / k - S / k / 2, y: a.y / k - S / k / 2 });\n    if (gap > Math.max(45, 0.42 * Math.hypot(from.x, from.y)) * k) return false;\n    if (gap > 10 * k && Math.min(A.length, B.length) < 40 * k * k) return false;\n    return along(a, b, gap, S, k, tail) || along(b, a, gap, S, k, tail);\n  }\n  function along(line, other, gap, S, k, tail) {\n    const dx = other.x - line.x, dy = other.y - line.y, dist = Math.hypot(dx, dy);\n    if (line.l / line.s > 2.2 && Math.abs(-dx * line.uy + dy * line.ux) < 5 * k + 0.06 * dist && (other.l / other.s < 2.2 || Math.abs(other.ux * line.ux + other.uy * line.uy) > 0.92)) return true;\n    const e = tail({ x: line.x / k - S / k / 2, y: line.y / k - S / k / 2 }), el = Math.hypot(e.x, e.y);\n    return el > 25 && gap < 25 * k && Math.abs(dx * e.x + dy * e.y) / (dist * el || 1) > 0.88;\n  }\n  function hull(px, sp) {\n    const S = sp.size, rows = /* @__PURE__ */ new Map();\n    for (const p of px) {\n      const x = p % S, y = Math.floor(p / S), r = rows.get(y);\n      if (!r) rows.set(y, [x, x]);\n      else {\n        if (x < r[0]) r[0] = x;\n        if (x > r[1]) r[1] = x;\n      }\n    }\n    const pts = [];\n    for (const [y, [a, b]] of rows) pts.push({ x: a, y }, { x: b, y });\n    pts.sort((a, b) => a.x - b.x || a.y - b.y);\n    const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);\n    const half = (l) => {\n      const h = [];\n      for (const p of l) {\n        while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();\n        h.push(p);\n      }\n      h.pop();\n      return h;\n    };\n    return [...half(pts), ...half(pts.slice().reverse())].map((p) => ({ x: sp.toMm(p.x), y: sp.toMm(p.y) }));\n  }\n\n  // src/app/vision.worker.ts\n  var engine = null;\n  var ctx = self;\n  ctx.onmessage = ({ data: m }) => {\n    try {\n      const reply = (result, t = []) => ctx.postMessage({ id: m.id, result }, t);\n      switch (m.type) {\n        case "detect":\n          return reply(detectBoard(m.frame));\n        case "refine":\n          return reply(refineBoard(m.frame, m.H));\n        case "start":\n          engine = new DartDetectionEngine(m.H, m.width, m.height, m.options);\n          return reply(null);\n        case "baseline":\n          engine?.resetBaseline();\n          return reply(null);\n        case "low": {\n          if (!engine) throw new Error("not started");\n          const s = engine.pushLow(m.frame, m.t);\n          return reply({ ...s, count: engine.darts.length });\n        }\n        case "full": {\n          if (!engine) throw new Error("not started");\n          engine.debug = null;\n          const s = engine.pushFull(m.frame), d = engine.debug;\n          let debug = null;\n          if (m.debug && d) {\n            const rgba = new Uint8ClampedArray(d.size * d.size * 4);\n            for (let i = 0; i < d.mask.length; i++) {\n              const v = Math.min(255, d.strength[i] * 3);\n              rgba[i * 4] = v;\n              rgba[i * 4 + 1] = d.mask[i] ? 255 : v;\n              rgba[i * 4 + 2] = v;\n              rgba[i * 4 + 3] = 255;\n            }\n            debug = { size: d.size, pxPerMm: d.pxPerMm, rgba, shift: d.shift, ms: d.ms, note: d.note };\n          }\n          return reply({ ...s, count: engine.darts.length, debug }, debug ? [debug.rgba.buffer] : []);\n        }\n      }\n    } catch (e) {\n      ctx.postMessage({ id: m.id, error: e.message });\n    }\n  };\n})();\n';
+
+  // src/core/board.ts
+  var SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  var R = {
+    innerBull: 6.35,
+    outerBull: 15.9,
+    tripleInner: 99,
+    tripleOuter: 107,
+    doubleInner: 162,
+    doubleOuter: 170,
+    boardEdge: 225.5
+  };
+  var RING_RADII = [R.innerBull, R.outerBull, R.tripleInner, R.tripleOuter, R.doubleInner, R.doubleOuter];
+  function angleOf(x, y) {
+    const a = Math.atan2(x, -y) * 180 / Math.PI;
+    return a < 0 ? a + 360 : a;
+  }
+  function pointAt(radius, angleDeg) {
+    const a = angleDeg * Math.PI / 180;
+    return { x: radius * Math.sin(a), y: -radius * Math.cos(a) };
+  }
+  var isRedSector = (index) => index % 2 === 0;
+
+  // src/core/geometry.ts
+  function mul(a, b) {
+    const r = new Array(9).fill(0);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) r[i * 3 + j] += a[i * 3 + k] * b[k * 3 + j];
+    return r;
+  }
+  function apply(m, x, y) {
+    const w = m[6] * x + m[7] * y + m[8];
+    return { x: (m[0] * x + m[1] * y + m[2]) / w, y: (m[3] * x + m[4] * y + m[5]) / w };
+  }
+  var rotation = (deg) => {
+    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+    return [c, -s, 0, s, c, 0, 0, 0, 1];
+  };
+  function solve(Ain, bin) {
+    const n = bin.length, A = Ain.slice(), b = bin.slice();
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(A[r * n + c]) > Math.abs(A[p * n + c])) p = r;
+      if (Math.abs(A[p * n + c]) < 1e-14) return null;
+      if (p !== c) {
+        for (let k = 0; k < n; k++) {
+          const t2 = A[c * n + k];
+          A[c * n + k] = A[p * n + k];
+          A[p * n + k] = t2;
+        }
+        const t = b[c];
+        b[c] = b[p];
+        b[p] = t;
+      }
+      for (let r = c + 1; r < n; r++) {
+        const f = A[r * n + c] / A[c * n + c];
+        if (!f) continue;
+        for (let k = c; k < n; k++) A[r * n + k] -= f * A[c * n + k];
+        b[r] -= f * b[c];
+      }
+    }
+    for (let r = n - 1; r >= 0; r--) {
+      let s = b[r];
+      for (let k = r + 1; k < n; k++) s -= A[r * n + k] * b[k];
+      b[r] = s / A[r * n + r];
+    }
+    return b;
+  }
+  function homographyFrom4(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const { x, y } = src[i], { x: u, y: v } = dst[i];
+      A.push(x, y, 1, 0, 0, 0, -u * x, -u * y);
+      b.push(u);
+      A.push(0, 0, 0, x, y, 1, -v * x, -v * y);
+      b.push(v);
+    }
+    const h2 = solve(A, b);
+    if (!h2) throw new Error("The four points do not define a plane");
+    return [...h2, 1];
+  }
+  function cameraPosition(H, width, height) {
+    const cx = width / 2, cy = height / 2;
+    const M = mul([1, 0, -cx, 0, 1, -cy, 0, 0, 1], H);
+    const [a, b, , d, e, , g, h2] = M;
+    const typical = 0.8 * Math.max(width, height);
+    let focal = typical;
+    const f2 = [];
+    if (Math.abs(g * h2) > 1e-12) f2.push(-(a * b + d * e) / (g * h2));
+    if (Math.abs(g * g - h2 * h2) > 1e-12) f2.push((a * a + d * d - b * b - e * e) / (h2 * h2 - g * g));
+    const w = [Math.abs(g * h2), Math.abs(g * g - h2 * h2)];
+    let num = 0, den = 0;
+    f2.forEach((v, i) => {
+      if (v > 0 && isFinite(v)) {
+        num += Math.sqrt(v) * w[i];
+        den += w[i];
+      }
+    });
+    if (den > 0) {
+      const f = num / den;
+      if (f > 0.45 * Math.max(width, height) && f < 2.5 * Math.max(width, height)) focal = f;
+    }
+    let r1 = [a / focal, d / focal, g], r2 = [b / focal, e / focal, h2], t = [M[2] / focal, M[5] / focal, M[8]];
+    const s = 2 / (Math.hypot(...r1) + Math.hypot(...r2));
+    const sg = t[2] < 0 ? -s : s;
+    r1 = r1.map((v) => v * sg);
+    r2 = r2.map((v) => v * sg);
+    t = t.map((v) => v * sg);
+    const r3 = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];
+    const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    return { x: -dot(r1, t), y: -dot(r2, t), z: Math.abs(dot(r3, t)), focal };
+  }
+
+  // src/vision/BoardDetectionEngine.ts
+  var TEMPLATE = [];
+  for (let i = 0; i < 20; i++) {
+    const red = i % 2 === 0;
+    for (const off of [-5, 0, 5]) {
+      for (const r of [103, 166]) TEMPLATE.push({ ...pointAt(r, i * 18 + off), want: red ? 1 /* Red */ : 2 /* Green */, w: 1 });
+      for (const r of [60, 135]) TEMPLATE.push({ ...pointAt(r, i * 18 + off), want: red ? 3 /* Black */ : 4 /* Light */, w: 0.6 });
+    }
+  }
+  for (let a = 0; a < 360; a += 45) TEMPLATE.push({ ...pointAt(11.5, a), want: 2 /* Green */, w: 1 });
+  TEMPLATE.push({ x: 0, y: 0, want: 1 /* Red */, w: 3 });
+  var TEMPLATE_SUM = TEMPLATE.reduce((s, t) => s + t.w, 0);
+  function boardBox(H, radius, width, height) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let a = 0; a < 360; a += 6) {
+      const b = pointAt(radius, a), p = apply(H, b.x, b.y);
+      x0 = Math.min(x0, p.x);
+      x1 = Math.max(x1, p.x);
+      y0 = Math.min(y0, p.y);
+      y1 = Math.max(y1, p.y);
+    }
+    x0 = Math.max(0, Math.floor(x0));
+    y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(width, Math.ceil(x1));
+    y1 = Math.min(height, Math.ceil(y1));
+    return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+  }
+
+  // src/app/VisionClient.ts
+  var VisionClient = class {
+    worker;
+    nextId = 1;
+    waiting = /* @__PURE__ */ new Map();
+    run = 0;
+    state = "learning";
+    count = 0;
+    lastMs = 0;
+    onstate = () => {
+    };
+    onevent = () => {
+    };
+    ondebug = null;
+    onerror = () => {
+    };
+    constructor() {
+      this.worker = new Worker(URL.createObjectURL(new Blob([virtual_vision_worker_default], { type: "text/javascript" })));
+      this.worker.onmessage = ({ data }) => {
+        const w = this.waiting.get(data.id);
+        this.waiting.delete(data.id);
+        if (data.error) w?.no(new Error(data.error));
+        else w?.ok(data.result);
+      };
+      this.worker.onerror = (e) => this.onerror(e.message || "The image processing stopped.");
+    }
+    call(type, body) {
+      const id = this.nextId++, f = body.frame;
+      return new Promise((ok, no) => {
+        this.waiting.set(id, { ok, no });
+        this.worker.postMessage({ id, type, ...body }, f ? [f.data.buffer] : []);
+      });
+    }
+    detect(frame) {
+      return this.call("detect", { frame });
+    }
+    refine(frame, H) {
+      return this.call("refine", { frame, H });
+    }
+    async start(H, width, height, options) {
+      await this.call("start", { H, width, height, options });
+      this.state = "learning";
+      this.count = 0;
+    }
+    baseline() {
+      void this.call("baseline", {});
+    }
+    full(frame, debug) {
+      return this.call("full", { frame, debug });
+    }
+    low(frame, t) {
+      return this.call("low", { frame, t });
+    }
+    /** Watch the camera until stop() is called. About 10 small pictures per second; full pictures only on demand. */
+    async watch(cam, H, options) {
+      const me = ++this.run, W = cam.width, HH = cam.height, box = boardBox(H, 262, W, HH);
+      await this.start(H, W, HH, options);
+      while (me === this.run) {
+        const t0 = performance.now(), at = cam.isFile ? cam.video.currentTime * 1e3 : t0;
+        const small = cam.grab(480);
+        if (small && cam.width === W && cam.height === HH) {
+          try {
+            let s = await this.low(small, at);
+            let wants = s.wantsFull;
+            while (wants && me === this.run) {
+              const f = cam.grab(0, box);
+              if (!f) break;
+              const r = await this.full(f, !!this.ondebug);
+              if (me !== this.run) return;
+              if (r.debug) {
+                this.lastMs = r.debug.ms;
+                this.ondebug?.(r.debug);
+              }
+              this.count = r.count;
+              s = r;
+              wants = r.wantsFull;
+              for (const e of r.events) this.onevent(e);
+              if (wants) await new Promise((q) => setTimeout(q, 40));
+            }
+            if (me !== this.run) return;
+            this.count = s.count;
+            if (s.state !== this.state) {
+              this.state = s.state;
+              this.onstate(s.state);
+            }
+          } catch (e) {
+            this.onerror(e.message);
+            return;
+          }
+        }
+        await new Promise((r) => setTimeout(r, Math.max(15, 100 - (performance.now() - t0))));
+      }
+    }
+    stop() {
+      this.run++;
+    }
+  };
+
+  // src/app/storage.ts
+  var DEFAULT_SETTINGS = {
+    autoConfirm: true,
+    announce: false,
+    settleMs: 350,
+    sensitivity: 26,
+    reviewBelow: 0.55,
+    resolution: "1920x1080",
+    fps: 30,
+    deviceId: "",
+    zoom: 1,
+    debugOverlay: false
+  };
+  var memory = /* @__PURE__ */ new Map();
+  var persistent = true;
+  function read(key, fallback) {
+    let s;
+    try {
+      s = localStorage.getItem("dartvision." + key);
+    } catch {
+      persistent = false;
+      s = memory.get(key);
+    }
+    if (!s) return fallback;
+    try {
+      return JSON.parse(s);
+    } catch {
+      return fallback;
+    }
+  }
+  function write(key, v) {
+    const s = JSON.stringify(v);
+    try {
+      if (v === null) localStorage.removeItem("dartvision." + key);
+      else localStorage.setItem("dartvision." + key, s);
+    } catch {
+      persistent = false;
+      memory.set(key, s);
+    }
+  }
+  var store = {
+    get settings() {
+      return { ...DEFAULT_SETTINGS, ...read("settings", {}) };
+    },
+    set settings(s) {
+      write("settings", s);
+    },
+    get calibration() {
+      return read("calibration", null);
+    },
+    set calibration(c) {
+      write("calibration", c);
+    },
+    get players() {
+      return read("players", []);
+    },
+    set players(p) {
+      write("players", p);
+    },
+    get lastConfig() {
+      return read("lastConfig", null);
+    },
+    set lastConfig(c) {
+      write("lastConfig", c);
+    },
+    get current() {
+      return read("current", null);
+    },
+    set current(g) {
+      write("current", g);
+    },
+    get corrections() {
+      return read("corrections", []);
+    },
+    addCorrection(c) {
+      write("corrections", [...store.corrections, c].slice(-500));
+    },
+    read,
+    write
+  };
+
+  // src/core/DartScoringEngine.ts
+  function makeScore(segment, multiplier) {
+    if (segment === 0 || multiplier === 0) return { segment: 0, multiplier: 0, value: 0, label: "Miss" };
+    if (segment === 25) {
+      if (multiplier === 3) throw new Error("There is no triple bull");
+      return multiplier === 2 ? { segment, multiplier, value: 50, label: "Bull" } : { segment, multiplier, value: 25, label: "25" };
+    }
+    if (!Number.isInteger(segment) || segment < 1 || segment > 20) throw new Error(`Invalid segment ${segment}`);
+    return { segment, multiplier, value: segment * multiplier, label: `${["", "S", "D", "T"][multiplier]}${segment}` };
+  }
+  function scoreAt(x, y) {
+    const radius = Math.hypot(x, y), angle = angleOf(x, y);
+    const index = Math.floor((angle + 9) % 360 / 18);
+    const n = SECTORS[index];
+    let ring, s;
+    if (radius <= R.innerBull) {
+      ring = "innerBull";
+      s = makeScore(25, 2);
+    } else if (radius <= R.outerBull) {
+      ring = "outerBull";
+      s = makeScore(25, 1);
+    } else if (radius < R.tripleInner) {
+      ring = "innerSingle";
+      s = makeScore(n, 1);
+    } else if (radius <= R.tripleOuter) {
+      ring = "triple";
+      s = makeScore(n, 3);
+    } else if (radius < R.doubleInner) {
+      ring = "outerSingle";
+      s = makeScore(n, 1);
+    } else if (radius <= R.doubleOuter) {
+      ring = "double";
+      s = makeScore(n, 2);
+    } else {
+      ring = "miss";
+      s = makeScore(0, 0);
+    }
+    let d = Infinity;
+    for (const r of [R.innerBull, R.outerBull, R.tripleInner, R.tripleOuter, R.doubleInner, R.doubleOuter]) d = Math.min(d, Math.abs(radius - r));
+    if (radius > R.outerBull && radius <= R.doubleOuter) {
+      const off = Math.abs((angle + 9) % 18);
+      d = Math.min(d, radius * Math.sin(Math.min(off, 18 - off) * Math.PI / 180));
+    }
+    return { ...s, ring, radius, angle, boundaryDistance: d };
+  }
+  function positionFor(s) {
+    if (s.multiplier === 0) return pointAt(R.doubleOuter + 14, 0);
+    if (s.segment === 25) return s.multiplier === 2 ? { x: 0, y: 0 } : pointAt(11, 0);
+    const a = SECTORS.indexOf(s.segment) * 18;
+    return pointAt(s.multiplier === 3 ? 103 : s.multiplier === 2 ? 166 : 134, a);
+  }
+
+  // src/game/Checkout.ts
+  var ALL = [];
+  for (let n = 1; n <= 20; n++) for (const m of [1, 2, 3]) ALL.push(makeScore(n, m));
+  ALL.push(makeScore(25, 1), makeScore(25, 2));
+  ALL.sort((a, b) => b.value - a.value);
+  function isValidFinish(s, out) {
+    if (s.value === 0) return false;
+    return out === "single" || s.multiplier === 2 || out === "master" && s.multiplier === 3;
+  }
+  var DOUBLE_COST = { 20: 0, 16: 0.1, 18: 0.4, 12: 0.5, 10: 0.5, 8: 0.5, 14: 0.8, 4: 0.8, 6: 0.9, 2: 1 };
+  function cost(s, last) {
+    if (s.segment === 25) return s.multiplier === 2 ? last ? 3.2 : 6 : 3.4;
+    if (s.multiplier === 1) return 1 + (20 - s.segment) * 0.03;
+    if (s.multiplier === 2) return last ? 2 + (DOUBLE_COST[s.segment] ?? 1.3) : 5;
+    return 2.6 + (20 - s.segment) * 0.12;
+  }
+  var memo = /* @__PURE__ */ new Map();
+  function suggestCheckout(remaining, darts, out) {
+    if (remaining < 1 || remaining > 180 || darts < 1) return null;
+    const key = `${remaining}/${darts}/${out}`;
+    const hit = memo.get(key);
+    if (hit !== void 0) return hit;
+    let best = null;
+    for (let n = 1; n <= darts && !best; n++) best = search(remaining, n, out)?.path ?? null;
+    memo.set(key, best);
+    return best;
+  }
+  function search(rem, n, out) {
+    let best = null;
+    for (const s of ALL) {
+      if (n === 1) {
+        if (s.value !== rem || !isValidFinish(s, out)) continue;
+        const c = cost(s, true);
+        if (!best || c < best.cost) best = { path: [s], cost: c };
+      } else {
+        const left = rem - s.value;
+        if (left < 1 || left > 60 * (n - 1)) continue;
+        const rest = search(left, n - 1, out);
+        if (!rest) continue;
+        const c = cost(s, false) + rest.cost;
+        if (!best || c < best.cost - 1e-9) best = { path: [s, ...rest.path], cost: c };
+      }
+    }
+    return best;
+  }
+
+  // src/game/GameManager.ts
+  function evaluateVisit(before, openedBefore, darts, cfg) {
+    let left = before, opened = openedBefore || cfg.inRule === "single";
+    for (let i = 0; i < Math.min(3, darts.length); i++) {
+      const d = darts[i];
+      if (!opened) {
+        if (d.multiplier === 2) opened = true;
+        else continue;
+      }
+      left -= d.value;
+      const bust = left < 0 || left === 1 && cfg.outRule !== "single" || left === 0 && !isValidFinish(d, cfg.outRule);
+      if (bust) return { after: before, points: 0, bust: true, checkout: false, opened: openedBefore, complete: true };
+      if (left === 0) return { after: 0, points: before, bust: false, checkout: true, opened, complete: true };
+    }
+    return { after: left, points: before - left, bust: false, checkout: false, opened, complete: darts.length >= 3 };
+  }
+  var GameManager = class _GameManager {
+    id;
+    startedAt;
+    config;
+    raw = [];
+    cur = [];
+    players = [];
+    visits = [];
+    currentPlayer = 0;
+    leg = 1;
+    set = 1;
+    winner = null;
+    legStarter = 0;
+    constructor(config, snap) {
+      if (config.players.length < 1 || config.players.length > 4) throw new Error("1 to 4 players are supported");
+      this.config = config;
+      this.id = snap?.id ?? `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+      this.startedAt = snap?.startedAt ?? Date.now();
+      if (snap) {
+        this.raw = snap.visits;
+        this.cur = snap.current;
+      }
+      this.replay();
+    }
+    static restore(s) {
+      return new _GameManager(s.config, s);
+    }
+    snapshot() {
+      return structuredClone({ version: 1, id: this.id, startedAt: this.startedAt, config: this.config, visits: this.raw, current: this.cur });
+    }
+    get darts() {
+      return this.cur;
+    }
+    get active() {
+      return this.players[this.currentPlayer];
+    }
+    get evaluation() {
+      return evaluateVisit(this.active.remaining, this.active.opened, this.cur.map((d) => d.score), this.config);
+    }
+    get needsReview() {
+      return this.cur.some((d) => d.needsReview);
+    }
+    get canAddDart() {
+      return this.winner === null && !this.evaluation.complete;
+    }
+    addDart(d) {
+      if (!this.canAddDart || this.cur.some((x) => x.id === d.id)) return false;
+      this.cur.push(d);
+      return true;
+    }
+    updateDart(id, patch) {
+      this.cur = this.cur.map((d) => d.id === id ? { ...d, ...patch } : d);
+    }
+    removeDart(id) {
+      this.cur = this.cur.filter((d) => d.id !== id);
+    }
+    /** Close the visit. Darts that were not entered count as misses. */
+    confirmTurn() {
+      if (this.winner !== null) return null;
+      this.raw.push(this.cur.map((d) => ({ ...d, needsReview: false })));
+      this.cur = [];
+      this.replay();
+      return this.visits[this.visits.length - 1];
+    }
+    /** Remove the last dart, or reopen the previous visit if the current one is empty. */
+    undo() {
+      if (this.cur.length) {
+        this.cur.pop();
+        return "dart";
+      }
+      const last = this.raw.pop();
+      if (!last) return null;
+      this.cur = last;
+      this.replay();
+      return "visit";
+    }
+    checkoutSuggestion() {
+      const e = this.evaluation;
+      if (e.complete || !e.opened) return null;
+      return suggestCheckout(e.after, 3 - this.cur.length, this.config.outRule);
+    }
+    replay() {
+      const { config: c } = this, n = c.players.length;
+      this.players = c.players.map((name) => ({ name, remaining: c.startScore, opened: c.inRule === "single", legs: 0, sets: 0 }));
+      this.visits = [];
+      this.currentPlayer = 0;
+      this.leg = 1;
+      this.set = 1;
+      this.winner = null;
+      this.legStarter = 0;
+      for (const darts of this.raw) {
+        if (this.winner !== null) break;
+        const p = this.players[this.currentPlayer], before = p.remaining;
+        const e = evaluateVisit(before, p.opened, darts.map((d) => d.score), c);
+        this.visits.push({
+          player: this.currentPlayer,
+          leg: this.leg,
+          set: this.set,
+          darts,
+          before,
+          after: e.after,
+          points: e.points,
+          dartsCounted: e.checkout || e.bust ? darts.length : 3,
+          bust: e.bust,
+          checkout: e.checkout
+        });
+        p.remaining = e.after;
+        p.opened = e.opened;
+        if (!e.checkout) {
+          this.currentPlayer = (this.currentPlayer + 1) % n;
+          continue;
+        }
+        p.legs++;
+        this.leg++;
+        if (p.legs >= c.legsToWin) {
+          p.sets++;
+          if (p.sets >= c.setsToWin) {
+            this.winner = this.currentPlayer;
+            this.leg--;
+            break;
+          }
+          this.players.forEach((q) => {
+            q.legs = 0;
+          });
+          this.set++;
+          this.leg = 1;
+        }
+        this.players.forEach((q) => {
+          q.remaining = c.startScore;
+          q.opened = c.inRule === "single";
+        });
+        this.legStarter = (this.legStarter + 1) % n;
+        this.currentPlayer = this.legStarter;
+      }
+    }
+  };
+
+  // src/game/Statistics.ts
+  var empty = () => ({ points: 0, darts: 0, average: 0, firstNineAverage: 0, highestVisit: 0, highestCheckout: 0, legsWon: 0, tons: 0, ton40: 0, ton80: 0, busts: 0, firstNinePoints: 0, firstNineDarts: 0 });
+  var finish = (s) => {
+    s.average = s.darts ? s.points / s.darts * 3 : 0;
+    s.firstNineAverage = s.firstNineDarts ? s.firstNinePoints / s.firstNineDarts * 3 : 0;
+    return s;
+  };
+  function playerStats(visits, player) {
+    const s = empty();
+    const perLeg = /* @__PURE__ */ new Map();
+    for (const v of visits) {
+      if (v.player !== player) continue;
+      s.points += v.points;
+      s.darts += v.dartsCounted;
+      const key = `${v.set}/${v.leg}`, nth = perLeg.get(key) ?? 0;
+      perLeg.set(key, nth + 1);
+      if (nth < 3) {
+        s.firstNinePoints += v.points;
+        s.firstNineDarts += v.dartsCounted;
+      }
+      s.highestVisit = Math.max(s.highestVisit, v.points);
+      if (v.checkout) {
+        s.legsWon++;
+        s.highestCheckout = Math.max(s.highestCheckout, v.points);
+      }
+      if (v.bust) s.busts++;
+      if (v.points === 180) s.ton80++;
+      else if (v.points >= 140) s.ton40++;
+      else if (v.points >= 100) s.tons++;
+    }
+    return finish(s);
+  }
+  function combine(list) {
+    const s = empty();
+    for (const p of list) {
+      for (const k of ["points", "darts", "legsWon", "tons", "ton40", "ton80", "busts", "firstNinePoints", "firstNineDarts"]) s[k] += p[k];
+      s.highestVisit = Math.max(s.highestVisit, p.highestVisit);
+      s.highestCheckout = Math.max(s.highestCheckout, p.highestCheckout);
+    }
+    return finish(s);
+  }
+
+  // src/game/GameHistoryManager.ts
+  var GameHistoryManager = class {
+    list() {
+      return store.read("history", []);
+    }
+    add(g) {
+      const rest = this.list().filter((x) => x.snapshot.id !== g.id);
+      store.write("history", [{ snapshot: g.snapshot(), finishedAt: Date.now() }, ...rest].slice(0, 200));
+    }
+    remove(id) {
+      store.write("history", this.list().filter((x) => x.snapshot.id !== id));
+    }
+    get(id) {
+      return this.list().find((x) => x.snapshot.id === id);
+    }
+    totals() {
+      const by = /* @__PURE__ */ new Map();
+      for (const f of this.list()) {
+        const g = GameManager.restore(f.snapshot);
+        g.players.forEach((p, i) => {
+          const e = by.get(p.name) ?? { games: 0, wins: 0, parts: [] };
+          e.games++;
+          if (g.winner === i && g.players.length > 1) e.wins++;
+          e.parts.push(playerStats(g.visits, i));
+          by.set(p.name, e);
+        });
+      }
+      return [...by].map(([name, e]) => ({ name, games: e.games, wins: e.wins, stats: combine(e.parts) })).sort((a, b) => b.games - a.games);
+    }
+  };
+
+  // src/ui/dom.ts
+  function h(tag, props, ...children) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props ?? {})) {
+      if (v === void 0 || v === null || v === false) continue;
+      if (k.startsWith("on")) e.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === "class") e.className = v;
+      else if (k in e && !k.startsWith("aria") && k !== "list") e[k] = v;
+      else e.setAttribute(k, v === true ? "" : String(v));
+    }
+    append(e, children);
+    return e;
+  }
+  function append(e, c) {
+    for (const x of c) {
+      if (x === null || x === void 0 || x === false) continue;
+      if (Array.isArray(x)) append(e, x);
+      else e.append(x instanceof Node ? x : String(x));
+    }
+  }
+  function replace(e, ...c) {
+    e.textContent = "";
+    append(e, c);
+  }
+  function svg(tag, props, ...children) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(props)) e.setAttribute(k, String(v));
+    e.append(...children);
+    return e;
+  }
+  var button = (label, onclick, cls = "", extra = {}) => h("button", { type: "button", class: cls, onclick, ...extra }, label);
+  function choice(label, options, value, set) {
+    const box = h("div", { class: "seg", role: "radiogroup", "aria-label": label });
+    const draw = () => replace(box, options.map(([v, t]) => button(t, () => {
+      value = v;
+      set(v);
+      draw();
+    }, v === value ? "on" : "", { role: "radio", "aria-checked": String(v === value) })));
+    draw();
+    return h("div", { class: "field" }, h("span", { class: "label" }, label), box);
+  }
+  function toggle(label, hint, value, set) {
+    return h("label", { class: "toggle" }, h("span", null, label, hint && h("small", null, hint)), h("input", { type: "checkbox", role: "switch", checked: value, onchange: (e) => set(e.target.checked) }));
+  }
+  function toast(text, action, ms = 5e3) {
+    document.querySelector(".toast")?.remove();
+    const t = h("div", { class: "toast", role: "status" }, h("span", null, text), action && button(action.label, () => {
+      t.remove();
+      action.run();
+    }));
+    document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function sheet(title, content, onclose) {
+    document.querySelector(".toast")?.remove();
+    const close = () => {
+      if (!d.isConnected) return;
+      d.remove();
+      onclose?.();
+    };
+    const d = h(
+      "div",
+      { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": title, onclick: (e) => {
+        if (e.target === d) close();
+      } },
+      h("div", { class: "sheet-body" }, h("header", null, h("h2", null, title), button("Close", close, "quiet")), content)
+    );
+    document.body.append(d);
+    return close;
+  }
+
+  // src/ui/app.ts
+  var app = {
+    camera: new CameraManager(),
+    vision: new VisionClient(),
+    history: new GameHistoryManager(),
+    root: null,
+    current: null,
+    show(make) {
+      document.querySelectorAll(".sheet,.toast").forEach((e) => e.remove());
+      app.current?.leave?.();
+      app.current = null;
+      app.vision.stop();
+      app.vision.onstate = app.vision.onevent = () => {
+      };
+      app.vision.ondebug = null;
+      app.camera.onchange = () => {
+      };
+      const s = app.current = make();
+      replace(app.root, s.el);
+      scrollTo(0, 0);
+    }
+  };
+  var page = (title, back, ...body) => h("main", { class: "page" }, h("header", { class: "bar" }, back && h("button", { type: "button", class: "back", onclick: back, "aria-label": "Back" }, "‹"), h("h1", null, title)), body);
+
+  // src/vision/BoardCalibrationManager.ts
+  var HANDLE_ANGLES = [351, 81, 171, 261];
+  var BoardCalibrationManager = class _BoardCalibrationManager {
+    H;
+    rms;
+    width;
+    height;
+    constructor(H, width, height, rms = null) {
+      this.H = H;
+      this.width = width;
+      this.height = height;
+      this.rms = rms;
+    }
+    /** Upright circle in the middle of the picture, as a start for manual placement. */
+    static centered(width, height) {
+      const s = Math.min(width, height) * 0.33 / R.doubleOuter;
+      return new _BoardCalibrationManager([s, 0, width / 2, 0, s, height / 2, 0, 0, 1], width, height);
+    }
+    static from(c) {
+      return new _BoardCalibrationManager(c.H, c.width, c.height, c.rms);
+    }
+    get center() {
+      return apply(this.H, 0, 0);
+    }
+    get handles() {
+      return HANDLE_ANGLES.map((a) => {
+        const p = pointAt(R.doubleOuter, a);
+        return apply(this.H, p.x, p.y);
+      });
+    }
+    moveHandle(i, to) {
+      const dst = this.handles;
+      dst[i] = to;
+      for (let k = 0; k < 4; k++) {
+        const a = dst[k], b = dst[(k + 1) % 4], c = dst[(k + 2) % 4];
+        if ((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x) <= 50) return false;
+      }
+      this.H = homographyFrom4(HANDLE_ANGLES.map((a) => pointAt(R.doubleOuter, a)), dst);
+      this.rms = null;
+      return true;
+    }
+    moveCenter(to) {
+      const c = this.center;
+      this.H = mul([1, 0, to.x - c.x, 0, 1, to.y - c.y, 0, 0, 1], this.H);
+      this.rms = null;
+    }
+    scale(f) {
+      this.H = mul(this.H, [f, 0, 0, 0, f, 0, 0, 0, 1]);
+      this.rms = null;
+    }
+    /** Turn the numbering clockwise by whole sectors; the ring geometry stays as it is. */
+    rotateSectors(n) {
+      this.H = mul(this.H, rotation(18 * n));
+    }
+    /** Angle between the view direction and the board normal, in degrees. */
+    get viewAngle() {
+      const c = cameraPosition(this.H, this.width, this.height);
+      return Math.atan2(Math.hypot(c.x, c.y), c.z) * 180 / Math.PI;
+    }
+    /** Pixels per millimetre in the middle of the board. */
+    get resolution() {
+      const c = this.center, a = apply(this.H, 10, 0), b = apply(this.H, 0, 10);
+      return Math.sqrt(Math.hypot(a.x - c.x, a.y - c.y) * Math.hypot(b.x - c.x, b.y - c.y)) / 10;
+    }
+    toCalibration() {
+      return { version: 1, H: this.H, width: this.width, height: this.height, rms: this.rms, savedAt: Date.now() };
+    }
+  };
+  function rescale(c, width, height) {
+    const k = width / c.width;
+    if (Math.abs(height / c.height - k) > 0.01) return null;
+    return { ...c, H: mul([k, 0, 0, 0, k, 0, 0, 0, 1], c.H), width, height };
+  }
+  function calibrationShift(a, b) {
+    let m = 0;
+    for (let i = 0; i < 360; i += 30) {
+      const p = pointAt(R.doubleOuter, i), u = apply(a, p.x, p.y), v = apply(b, p.x, p.y), q = apply(a, p.x * 0.9, p.y * 0.9), s = Math.hypot(u.x - q.x, u.y - q.y) / (R.doubleOuter * 0.1);
+      m = Math.max(m, Math.hypot(u.x - v.x, u.y - v.y) / Math.max(0.05, s));
+    }
+    return m;
+  }
+
+  // src/ui/CameraView.ts
+  var CameraView = class {
+    el;
+    canvas = h("canvas", null);
+    box = null;
+    k = 1;
+    ox = 0;
+    oy = 0;
+    raf = 0;
+    onpaint = () => {
+    };
+    cam;
+    constructor(cam) {
+      this.cam = cam;
+      this.el = h("div", { class: "camera" }, cam.video, this.canvas);
+      const ro = new ResizeObserver(() => this.layout());
+      ro.observe(this.el);
+      cam.video.onresize = () => this.layout();
+      cam.video.onloadedmetadata = () => this.layout();
+    }
+    focus(box) {
+      this.box = box;
+      this.layout();
+    }
+    layout() {
+      const W = this.el.clientWidth, H = this.el.clientHeight, vw = this.cam.width, vh = this.cam.height;
+      if (!W || !H) return;
+      const d = Math.min(2, devicePixelRatio || 1);
+      this.canvas.width = W * d;
+      this.canvas.height = H * d;
+      if (vw) {
+        const b = this.box ?? { x: 0, y: 0, w: vw, h: vh };
+        this.k = Math.min(W / b.w, H / b.h);
+        this.ox = W / 2 - (b.x + b.w / 2) * this.k;
+        this.oy = H / 2 - (b.y + b.h / 2) * this.k;
+        Object.assign(this.cam.video.style, { width: `${vw}px`, height: `${vh}px`, transform: `matrix(${this.k},0,0,${this.k},${this.ox},${this.oy})` });
+      }
+      this.paint();
+    }
+    toView = (p) => ({ x: p.x * this.k + this.ox, y: p.y * this.k + this.oy });
+    toImage = (p) => ({ x: (p.x - this.ox) / this.k, y: (p.y - this.oy) / this.k });
+    get scale() {
+      return this.k;
+    }
+    paint() {
+      cancelAnimationFrame(this.raf);
+      this.raf = requestAnimationFrame(() => {
+        const c = this.canvas.getContext("2d"), d = Math.min(2, devicePixelRatio || 1);
+        c.setTransform(d, 0, 0, d, 0, 0);
+        c.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        if (this.cam.width) this.onpaint(c);
+      });
+    }
+  };
+
+  // src/ui/draw.ts
+  var path = (c, pts, close = true) => {
+    c.beginPath();
+    pts.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+    if (close) c.closePath();
+  };
+  function drawBoard(c, H, map, o = {}) {
+    const at = (r, a) => {
+      const p = pointAt(r, a);
+      return map(apply(H, p.x, p.y));
+    };
+    c.save();
+    c.globalAlpha = o.alpha ?? 1;
+    c.lineWidth = 1.5;
+    c.strokeStyle = "#7fe3ff";
+    for (const r of RING_RADII) {
+      path(c, Array.from({ length: 73 }, (_, i) => at(r, i * 5)));
+      c.stroke();
+    }
+    for (let i = 0; i < 20; i++) {
+      path(c, [at(R.outerBull, i * 18 + 9), at(R.doubleOuter, i * 18 + 9)], false);
+      c.stroke();
+    }
+    if (o.twenty) {
+      c.globalAlpha = 0.45;
+      c.fillStyle = "#7fe3ff";
+      path(c, [at(R.outerBull, -9), at(R.doubleOuter, -9), at(R.doubleOuter, -3), at(R.doubleOuter, 3), at(R.doubleOuter, 9), at(R.outerBull, 9)]);
+      c.fill();
+    }
+    if (o.numbers) {
+      c.globalAlpha = 1;
+      c.font = "700 14px system-ui";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.lineWidth = 4;
+      c.strokeStyle = "#000c";
+      c.fillStyle = "#fff";
+      SECTORS.forEach((n, i) => {
+        const p = at(190, i * 18);
+        c.strokeText(String(n), p.x, p.y);
+        c.fillText(String(n), p.x, p.y);
+      });
+    }
+    c.restore();
+  }
+  function drawTip(c, p, label, uncertain) {
+    c.save();
+    c.lineWidth = 2;
+    c.strokeStyle = "#000a";
+    c.fillStyle = uncertain ? "#ffd24a" : "#fff";
+    c.beginPath();
+    c.arc(p.x, p.y, 5, 0, 7);
+    c.fill();
+    c.stroke();
+    c.font = "700 15px system-ui";
+    c.textBaseline = "middle";
+    const w = c.measureText(label).width + 12;
+    const x = Math.min(p.x + 10, c.canvas.clientWidth - w - 4), y = Math.max(14, p.y - 14);
+    c.fillStyle = uncertain ? "#ffd24a" : "#fff";
+    c.beginPath();
+    c.roundRect(x, y - 11, w, 22, 6);
+    c.fill();
+    c.fillStyle = "#111";
+    c.fillText(label, x + 6, y + 1);
+    c.restore();
+  }
+  function boardSvg(view = 215) {
+    const root = svg("svg", { viewBox: `${-view} ${-view} ${2 * view} ${2 * view}`, class: "board" });
+    root.append(svg("circle", { r: 225, fill: "#17191b" }));
+    const wedge = (a, r0, r1, fill) => {
+      const p = pointAt(r0, a - 9), q = pointAt(r1, a - 9), s = pointAt(r1, a + 9), t = pointAt(r0, a + 9);
+      root.append(svg("path", { d: `M${p.x} ${p.y}L${q.x} ${q.y}A${r1} ${r1} 0 0 1 ${s.x} ${s.y}L${t.x} ${t.y}A${r0} ${r0} 0 0 0 ${p.x} ${p.y}Z`, fill, stroke: "#8b8f92", "stroke-width": 0.7 }));
+    };
+    SECTORS.forEach((n, i) => {
+      const red = isRedSector(i), a = i * 18, plain = red ? "#26292b" : "#e4d6b8", col = red ? "#c8372f" : "#23875a";
+      wedge(a, R.outerBull, R.tripleInner, plain);
+      wedge(a, R.tripleInner, R.tripleOuter, col);
+      wedge(a, R.tripleOuter, R.doubleInner, plain);
+      wedge(a, R.doubleInner, R.doubleOuter, col);
+      const p = pointAt(192, a);
+      root.append(svg("text", { x: p.x, y: p.y + 7, "text-anchor": "middle", "font-size": 20, "font-weight": 600, fill: "#e9e4d8" }, String(n)));
+    });
+    root.append(svg("circle", { r: R.outerBull, fill: "#23875a", stroke: "#8b8f92", "stroke-width": 0.7 }), svg("circle", { r: R.innerBull, fill: "#c8372f" }));
+    return root;
+  }
+
+  // src/ui/calibrate.ts
+  function calibrateScreen(done) {
+    const { camera, vision } = app, view = new CameraView(camera), panel = h("section", { class: "panel" });
+    let cal = null, mode = "search", alive = true, busy = false, drag = -2, tries = 0;
+    const loupe = h("canvas", { class: "loupe", width: 220, height: 220, hidden: true });
+    view.el.append(loupe);
+    view.onpaint = (c) => {
+      if (!cal) return;
+      drawBoard(c, cal.H, view.toView, { numbers: true, twenty: true });
+      if (mode !== "adjust") return;
+      [...cal.handles, cal.center].forEach((p, i) => {
+        const q = view.toView(p);
+        c.beginPath();
+        c.arc(q.x, q.y, i === 4 ? 9 : 12, 0, 7);
+        c.fillStyle = i === 4 ? "#c8372fcc" : "#fffc";
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = "#000";
+        c.stroke();
+      });
+    };
+    const search2 = async () => {
+      while (alive && mode === "search") {
+        const f = camera.grab(1920);
+        if (f && !busy) {
+          busy = true;
+          try {
+            const d = await vision.detect(f);
+            if (alive && mode === "search" && d) {
+              cal = new BoardCalibrationManager(d.H, camera.width, camera.height, d.edges >= 60 && d.rms < 3 ? d.rms : null);
+              mode = "check";
+              draw();
+            } else if (++tries === 3) draw();
+          } catch (e) {
+            toast(e.message);
+          }
+          busy = false;
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    };
+    const quality = () => {
+      const c = cal, a = c.viewAngle, res = c.resolution, tips = [];
+      if (a < 25) tips.push(`The camera looks at the board from ${Math.round(a)}°. Flights will hide the tips. Move the phone sideways or lower until it reads 30–50°.`);
+      if (a > 60) tips.push(`${Math.round(a)}° is very steep. Move the phone closer to the front.`);
+      if (res < 1.4) tips.push("The board is small in the picture. Move closer so that it fills most of the height.");
+      if (c.rms === null) tips.push("The lines were not snapped to the wires yet.");
+      return h(
+        "div",
+        { class: "quality" },
+        h("dl", null, h("div", null, h("dt", null, "Angle"), h("dd", { class: a < 25 || a > 60 ? "bad" : "" }, `${Math.round(a)}°`)), h("div", null, h("dt", null, "Fit"), h("dd", null, c.rms === null ? "–" : `±${c.rms.toFixed(1)} mm`)), h("div", null, h("dt", null, "Detail"), h("dd", { class: res < 1.4 ? "bad" : "" }, `${res.toFixed(1)} px/mm`))),
+        tips.map((t) => h("p", { class: "warn" }, t))
+      );
+    };
+    const snap = async () => {
+      const f = camera.grab();
+      if (!f || !cal) return;
+      const r = await vision.refine(f, cal.H).catch(() => null);
+      if (!alive) return;
+      if (r && r.edges >= 60 && r.rms < 3) {
+        cal.H = r.H;
+        cal.rms = r.rms;
+        toast("Snapped to the wires", void 0, 2e3);
+      } else toast("The lines are too far from the wires. Drag the handles closer first.");
+      draw();
+    };
+    const save = () => {
+      store.calibration = cal.toCalibration();
+      done();
+    };
+    const draw = () => {
+      if (camera.state === "error") {
+        replace(panel, h("p", { class: "warn" }, camera.error), button("Try again", () => void start(), "primary"), zoom());
+        view.paint();
+        return;
+      }
+      if (mode === "search") replace(
+        panel,
+        h("h2", null, "Point the camera at the empty board"),
+        h("p", null, tries >= 3 ? "No board found yet. Show the whole board including the numbers, and avoid glare." : "Fix the phone beside or below the throwing line of sight, 30–50° off the middle, so that it sees the whole board."),
+        zoom(),
+        tries >= 3 && button("Place the lines by hand", () => {
+          cal = BoardCalibrationManager.centered(camera.width, camera.height);
+          mode = "adjust";
+          draw();
+        })
+      );
+      else if (mode === "check") replace(
+        panel,
+        h("h2", null, "Do the lines match, and is 20 highlighted?"),
+        quality(),
+        h("div", { class: "row" }, button("Turn ‹", () => {
+          cal.rotateSectors(-1);
+          view.paint();
+        }), button("Turn ›", () => {
+          cal.rotateSectors(1);
+          view.paint();
+        }), button("Adjust", () => {
+          mode = "adjust";
+          draw();
+        }), button("Search again", () => {
+          cal = null;
+          mode = "search";
+          tries = 0;
+          draw();
+          void search2();
+        })),
+        button("Save calibration", save, "primary big")
+      );
+      else replace(
+        panel,
+        h("h2", null, "Drag the white points onto the double wire"),
+        h("p", null, "They belong beside 20, 6, 3 and 11. The red point moves the whole board."),
+        h("div", { class: "four" }, button("Smaller", () => {
+          cal.scale(0.985);
+          view.paint();
+        }), button("Larger", () => {
+          cal.scale(1.015);
+          view.paint();
+        }), button("Turn ‹", () => {
+          cal.rotateSectors(-1);
+          view.paint();
+        }), button("Turn ›", () => {
+          cal.rotateSectors(1);
+          view.paint();
+        })),
+        h("div", { class: "row" }, button("Snap to wires", () => void snap()), button("Done", () => {
+          mode = "check";
+          draw();
+        }, "primary"))
+      );
+      view.paint();
+    };
+    const zoom = () => {
+      const z = camera.zoomRange;
+      if (!z || mode !== "search") return null;
+      return h("label", { class: "range" }, "Zoom", h("input", { type: "range", min: z.min, max: z.max, step: 0.1, value: store.settings.zoom, oninput: (e) => {
+        const v = +e.target.value;
+        store.settings = { ...store.settings, zoom: v };
+        void camera.setZoom(v);
+      } }));
+    };
+    const local = (e) => {
+      const b = view.el.getBoundingClientRect();
+      return { x: e.clientX - b.left, y: e.clientY - b.top };
+    };
+    view.el.addEventListener("pointerdown", (e) => {
+      if (mode !== "adjust" || !cal) return;
+      const p = local(e), d = [...cal.handles, cal.center].map((q) => {
+        const v = view.toView(q);
+        return Math.hypot(v.x - p.x, v.y - p.y);
+      }), i = d.indexOf(Math.min(...d));
+      if (d[i] < 44) {
+        drag = i;
+        view.el.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      }
+    });
+    view.el.addEventListener("pointermove", (e) => {
+      if (drag < 0 || !cal) return;
+      const p = local(e), q = view.toImage({ x: p.x, y: p.y - 34 });
+      if (drag === 4) cal.moveCenter(q);
+      else cal.moveHandle(drag, q);
+      loupe.hidden = false;
+      loupe.classList.toggle("right", p.x < view.el.clientWidth / 2);
+      const c = loupe.getContext("2d"), t = drag === 4 ? cal.center : cal.handles[drag], s = 30 / view.scale;
+      c.drawImage(camera.video, t.x - s, t.y - s, 2 * s, 2 * s, 0, 0, 220, 220);
+      drawBoard(c, cal.H, (o) => ({ x: (o.x - t.x + s) * 110 / s, y: (o.y - t.y + s) * 110 / s }), { alpha: 0.9 });
+      view.paint();
+    });
+    const up = () => {
+      drag = -2;
+      loupe.hidden = true;
+    };
+    view.el.addEventListener("pointerup", up);
+    view.el.addEventListener("pointercancel", up);
+    const start = async () => {
+      const ok = await camera.start(store.settings);
+      if (!alive) return;
+      view.layout();
+      draw();
+      if (ok && mode === "search") void search2();
+    };
+    camera.onchange = () => {
+      view.layout();
+      draw();
+    };
+    draw();
+    void start();
+    return { el: page("Camera setup", done, h("div", { class: "split" }, view.el, panel)), leave: () => {
+      alive = false;
+      camera.stop();
+    } };
+  }
+
+  // src/ui/lab.ts
+  function labScreen() {
+    const { camera, vision } = app, s = store.settings;
+    const stage = h("div", { class: "stage" }), log = h("ol", { class: "log", "aria-live": "polite" }), diff = h("canvas", { class: "diff", hidden: true }), info = h("p", { class: "muted" });
+    let alive = true, H = null, darts = [];
+    const write2 = (t, cls = "") => {
+      log.prepend(h("li", { class: cls }, t));
+    };
+    const event = (e) => {
+      if (e.type === "dart") {
+        darts.push(e.dart);
+        write2(`${e.dart.score.label}, ${Math.round(e.dart.confidence * 100)}% sure, ${e.dart.score.boundaryDistance.toFixed(1)} mm from the next wire${e.dart.reasons.length ? ` (${e.dart.reasons.join(", ")})` : ""}`, e.dart.confidence < s.reviewBelow ? "unsure" : "hit");
+      } else if (e.type === "cleared") {
+        darts = [];
+        write2("All darts pulled");
+      } else if (e.type === "baseline") write2("Empty board stored");
+      else write2(e.type === "unclear" ? e.reason : "The camera has moved");
+    };
+    const debug = (d) => {
+      diff.hidden = false;
+      diff.width = diff.height = d.size;
+      const c = diff.getContext("2d");
+      c.putImageData(new ImageData(d.rgba, d.size, d.size), 0, 0);
+      c.save();
+      c.scale(d.pxPerMm, d.pxPerMm);
+      c.translate(d.size / d.pxPerMm / 2, d.size / d.pxPerMm / 2);
+      c.lineWidth = 0.8;
+      for (const r of [15.9, 107, 170]) {
+        c.strokeStyle = "#3f6f80";
+        c.beginPath();
+        c.arc(0, 0, r, 0, 7);
+        c.stroke();
+      }
+      c.restore();
+      info.textContent = `Measured in ${Math.round(d.ms)} ms, picture shift ${d.shift.toFixed(2)} mm${d.note ? `, ${d.note}` : ""}. Green: recognised change.`;
+    };
+    const overlay = (c, map) => {
+      if (!H) return;
+      const at = (p) => map(apply(H, p.x, p.y));
+      drawBoard(c, H, map, { alpha: 0.8, numbers: true, twenty: !darts.length });
+      for (const d of darts) {
+        c.lineWidth = 2;
+        c.strokeStyle = "#ffd24a";
+        c.beginPath();
+        d.hull.forEach((p, i) => {
+          const q = at(p);
+          if (i) c.lineTo(q.x, q.y);
+          else c.moveTo(q.x, q.y);
+        });
+        c.closePath();
+        c.stroke();
+        const a = at(d.tip), b = at({ x: d.tip.x + d.dir.x * d.length, y: d.tip.y + d.dir.y * d.length });
+        c.strokeStyle = "#ff5d9e";
+        c.beginPath();
+        c.moveTo(a.x, a.y);
+        c.lineTo(b.x, b.y);
+        c.stroke();
+        drawTip(c, a, `${d.score.label} ${Math.round(d.confidence * 100)}%`, d.confidence < s.reviewBelow);
+      }
+    };
+    const boardLine = (d) => write2(`Board found: ${Math.round(d.score * 100)}% colour match, ±${d.rms.toFixed(1)} mm on ${d.edges} edges`, "hit");
+    const reset = () => {
+      vision.stop();
+      camera.stop();
+      darts = [];
+      H = null;
+      diff.hidden = true;
+      info.textContent = "";
+      replace(log);
+    };
+    const live = async (open) => {
+      reset();
+      const view = new CameraView(camera);
+      replace(stage, view.el);
+      view.onpaint = (c) => overlay(c, view.toView);
+      if (!await open()) {
+        write2(camera.error, "unsure");
+        return;
+      }
+      view.layout();
+      camera.video.pause();
+      if (!camera.isFile) await camera.video.play();
+      const f = camera.grab(1920), d = f && await vision.detect(f).catch(() => null);
+      if (!alive) return;
+      if (!d) {
+        write2("No board found in this picture.", "unsure");
+        if (!camera.isFile) setTimeout(() => {
+          if (alive && !H && camera.state === "running") void live(open);
+        }, 1500);
+        return;
+      }
+      H = d.H;
+      boardLine(d);
+      view.focus(boardBox(H, 240, camera.width, camera.height));
+      vision.onevent = (e) => {
+        event(e);
+        view.paint();
+      };
+      vision.ondebug = debug;
+      vision.onstate = () => view.paint();
+      vision.onerror = (m) => write2(m, "unsure");
+      void vision.watch(camera, H, { settleMs: s.settleMs, sensitivity: s.sensitivity });
+      if (camera.isFile) {
+        void camera.video.play();
+        camera.video.onended = () => {
+          write2("End of the video");
+          setTimeout(() => {
+            if (camera.isFile) vision.stop();
+          }, 1500);
+        };
+      }
+    };
+    const photos = async (files) => {
+      reset();
+      if (!files.length) return;
+      const canvas = document.createElement("canvas"), out = h("canvas", { class: "photo" });
+      replace(stage, out);
+      let W = 0, HH = 0, t = 0;
+      for (const [i, file] of files.entries()) {
+        let img;
+        try {
+          img = await createImageBitmap(file);
+        } catch {
+          write2(`${file.name} cannot be read as a picture.`, "unsure");
+          continue;
+        }
+        const k = Math.min(1, 1920 / Math.max(img.width, img.height)), w = Math.round(img.width * k), hh = Math.round(img.height * k);
+        const src = document.createElement("canvas");
+        src.width = w;
+        src.height = hh;
+        src.getContext("2d").drawImage(img, 0, 0, w, hh);
+        const grab = (m = 0) => grabFrom(src, w, hh, canvas, m);
+        if (!H) {
+          const d = await vision.detect(grab());
+          if (!alive) return;
+          if (d) {
+            H = d.H;
+            W = w;
+            HH = hh;
+            boardLine(d);
+            await vision.start(H, w, hh, { frames: 1, settleMs: 0, sensitivity: s.sensitivity });
+          } else write2(`${file.name}: no board found.`, "unsure");
+        } else if (w !== W || hh !== HH) {
+          write2(`${file.name} has a different size than the first picture.`, "unsure");
+          continue;
+        }
+        if (H && files.length > 1) {
+          write2(i === 0 ? "First picture is used as the empty board" : `Picture ${i + 1}`);
+          for (let n = 0; n < 12; n++) {
+            const r = await vision.low(grab(480), t += 500);
+            if (r.wantsFull) {
+              const q = await vision.full(grab(), true);
+              q.events.forEach(event);
+              if (q.debug) debug(q.debug);
+              if (q.state !== "evaluating") break;
+            }
+          }
+        }
+        const b = H ? boardBox(H, 240, w, hh) : { x: 0, y: 0, w, h: hh }, cw = stage.clientWidth || 360, z = cw / b.w, dpr = 2;
+        out.width = cw * dpr;
+        out.height = b.h * z * dpr;
+        const c = out.getContext("2d");
+        c.scale(dpr, dpr);
+        c.drawImage(src, b.x, b.y, b.w, b.h, 0, 0, cw, b.h * z);
+        overlay(c, (p) => ({ x: (p.x - b.x) * z, y: (p.y - b.y) * z }));
+      }
+    };
+    const pick = (accept, multiple, use) => {
+      const i = h("input", { type: "file", accept, multiple, onchange: () => use([...i.files ?? []]) });
+      i.click();
+    };
+    replace(stage, h("p", { class: "muted" }, "Choose a source. The same detection as in the game runs on it."));
+    const capture = () => {
+      const src = stage.querySelector("video");
+      if (!src || camera.state !== "running") return toast("Start the camera first.");
+      const c = document.createElement("canvas");
+      c.width = camera.width;
+      c.height = camera.height;
+      const x = c.getContext("2d");
+      x.drawImage(src, 0, 0);
+      overlay(x, (p) => p);
+      log.prepend(h("li", null, h("img", { src: c.toDataURL("image/jpeg", 0.85), alt: "Captured picture with overlay", class: "shot" })));
+    };
+    return { el: page(
+      "Detection test",
+      () => app.show(homeScreen),
+      stage,
+      h("div", { class: "row" }, button("Photos", () => pick("image/*", true, (f) => void photos(f))), button("Video", () => pick("video/*", false, (f) => {
+        if (f[0]) void live(() => camera.openFile(f[0]));
+      })), button("Camera", () => void live(() => camera.start(s))), button("Capture", capture)),
+      h("p", { class: "muted" }, "Photos: first the empty board, then one picture per dart from exactly the same position. Video: start with the empty board, then throw."),
+      log,
+      info,
+      diff
+    ), leave: () => {
+      alive = false;
+      reset();
+    } };
+  }
+
+  // src/ui/correction.ts
+  function openCorrection(o) {
+    let mult = 1;
+    let pos = o.dart?.pos ?? null, score = o.dart?.score ?? null, zoom = 1;
+    const out = h("output", { class: "pick" }), board = boardSvg(), mark = svg("g", { "pointer-events": "none" });
+    mark.append(svg("circle", { r: 5, fill: "none", stroke: "#000", "stroke-width": 4 }), svg("circle", { r: 5, fill: "none", stroke: "#fff", "stroke-width": 2 }), svg("circle", { r: 1.2, fill: "#fff" }));
+    board.append(mark);
+    const view = { x: 0, y: 0, r: 215 };
+    const draw = () => {
+      out.textContent = score ? `${score.label}  ${score.value}` : "Tap the board";
+      save.disabled = !score;
+      mark.setAttribute("visibility", pos ? "visible" : "hidden");
+      if (pos) mark.setAttribute("transform", `translate(${pos.x} ${pos.y}) scale(${view.r / 215})`);
+      board.setAttribute("viewBox", `${view.x - view.r} ${view.y - view.r} ${2 * view.r} ${2 * view.r}`);
+      zoomBtn.textContent = zoom > 1 ? "Whole board" : "Zoom in";
+    };
+    const at = (e) => {
+      const b = board.getBoundingClientRect();
+      pos = { x: view.x + ((e.clientX - b.left) / b.width * 2 - 1) * view.r, y: view.y + ((e.clientY - b.top) / b.height * 2 - 1) * view.r };
+      score = scoreAt(pos.x, pos.y);
+      draw();
+    };
+    board.addEventListener("pointerdown", (e) => {
+      board.setPointerCapture(e.pointerId);
+      at(e);
+    });
+    board.addEventListener("pointermove", (e) => {
+      if (board.hasPointerCapture(e.pointerId)) at(e);
+    });
+    const setZoom = (z) => {
+      zoom = z;
+      view.r = 215 / z;
+      view.x = z > 1 && pos ? pos.x : 0;
+      view.y = z > 1 && pos ? pos.y : 0;
+      draw();
+    };
+    const zoomBtn = button("Zoom in", () => setZoom(zoom > 1 ? 1 : 4), "quiet");
+    const pad = h("div", { class: "pad" });
+    const drawPad = () => replace(
+      pad,
+      h("div", { class: "seg" }, [[1, "Single"], [2, "Double"], [3, "Triple"]].map(([m, t]) => button(t, () => {
+        mult = m;
+        drawPad();
+      }, m === mult ? "on" : ""))),
+      h("div", { class: "nums" }, Array.from({ length: 20 }, (_, i) => button(String(i + 1), () => pick(makeScore(i + 1, mult)))), button("25", () => pick(makeScore(25, 1))), button("Bull", () => pick(makeScore(25, 2))), button("Miss", () => pick(makeScore(0, 0)), "wide"))
+    );
+    const pick = (s) => {
+      finish2();
+      o.onsave({ score: s, pos: positionFor(s) });
+    };
+    const save = button("Save position", () => {
+      if (score && pos) {
+        finish2();
+        o.onsave({ score, pos });
+      }
+    }, "primary");
+    drawPad();
+    const finish2 = sheet(o.title, h(
+      "div",
+      { class: "fix" },
+      o.dart?.needsReview && h("div", { class: "ask" }, h("p", null, `Detected ${o.dart.score.label}, but only ${Math.round((o.dart.confidence ?? 0) * 100)}% sure. Is that right?`), button(`Yes, ${o.dart.score.label}`, () => {
+        finish2();
+        o.onaccept?.();
+      }, "primary")),
+      o.photo && h("img", { src: o.photo, class: "shot", alt: "Camera picture around the detected impact" }),
+      h("div", { class: "boardwrap" }, board),
+      h("div", { class: "row" }, out, zoomBtn, save),
+      pad,
+      o.ondelete && button("Remove this dart", () => {
+        finish2();
+        o.ondelete();
+      }, "danger")
+    ));
+    draw();
+    if (pos && o.dart?.source === "auto") setZoom(4);
+  }
+
+  // src/ui/stats.ts
+  var ROWS = [
+    ["Three-dart average", (s) => s.average.toFixed(2)],
+    ["First nine average", (s) => s.firstNineAverage.toFixed(2)],
+    ["Highest visit", (s) => s.highestVisit],
+    ["Highest checkout", (s) => s.highestCheckout || "–"],
+    ["Legs won", (s) => s.legsWon],
+    ["100+", (s) => s.tons],
+    ["140+", (s) => s.ton40],
+    ["180", (s) => s.ton80],
+    ["Points scored", (s) => s.points],
+    ["Darts thrown", (s) => s.darts],
+    ["Busts", (s) => s.busts]
+  ];
+  function table(names, stats) {
+    return h("div", { class: "scroll" }, h("table", null, h("thead", null, h("tr", null, h("th", null, ""), names.map((n) => h("th", null, n)))), h("tbody", null, ROWS.map(([t, f]) => h("tr", null, h("th", null, t), stats.map((s) => h("td", null, f(s))))))));
+  }
+  var statsTable = (g) => table(g.players.map((p) => p.name), g.players.map((_, i) => playerStats(g.visits, i)));
+  function statsScreen(g, back = () => app.show(homeScreen)) {
+    const c = g.config;
+    return { el: page(
+      g.winner !== null ? `${g.players[g.winner].name} won` : "Match",
+      back,
+      h("p", { class: "muted" }, `${c.startScore}, ${c.inRule} in, ${c.outRule} out, ${new Date(g.startedAt).toLocaleString()}`),
+      statsTable(g),
+      h("h2", null, "Visits"),
+      h("ol", { class: "visits" }, g.visits.map((v) => h("li", null, h("span", null, g.players[v.player].name), h("span", { class: "muted" }, v.darts.map((d) => d.score.label).join("  ") || "no darts"), h("b", null, v.bust ? "Bust" : v.points), h("span", { class: "muted" }, v.after))))
+    ) };
+  }
+  function historyScreen() {
+    const list = app.history.list(), totals = app.history.totals();
+    return { el: page(
+      "History",
+      () => app.show(homeScreen),
+      totals.length ? [h("h2", null, "Players"), table(totals.map((t) => `${t.name} (${t.wins}/${t.games})`), totals.map((t) => t.stats)), h("p", { class: "muted" }, "In brackets: matches won / played."), h("h2", null, "Matches")] : h("p", null, "Finished matches appear here."),
+      h("ul", { class: "list" }, list.map((f) => {
+        const g = GameManager.restore(f.snapshot);
+        return h(
+          "li",
+          null,
+          button([h("b", null, g.players.map((p) => p.name).join(" – ")), h("small", null, `${g.config.startScore}, won by ${g.winner !== null ? g.players[g.winner].name : "nobody"}, ${new Date(f.finishedAt).toLocaleDateString()}`)], () => app.show(() => statsScreen(g, () => app.show(historyScreen)))),
+          button("Delete", () => {
+            app.history.remove(g.id);
+            app.show(historyScreen);
+          }, "quiet")
+        );
+      }))
+    ) };
+  }
+
+  // src/ui/live.ts
+  var STATE = {
+    learning: "Hold still, reading the empty board",
+    ready: "Ready, throw",
+    motion: "Watching",
+    evaluating: "Measuring",
+    waiting: "Next dart, or pull your darts",
+    removing: "Pull the remaining darts",
+    obstructed: "Something covers the board",
+    "camera-moved": "The camera has moved"
+  };
+  function liveScreen(game, auto) {
+    const { camera, vision } = app, settings = store.settings, view = new CameraView(camera);
+    let cal = null, alive = true, found = /* @__PURE__ */ new Map(), advance = false, serial = 0;
+    const photos = /* @__PURE__ */ new Map();
+    const score = h("section", { class: "score" }), slots = h("div", { class: "slots" }), status = h("p", { class: "state", role: "status" }), notice = h("div", { class: "notice" }), actions = h("div", { class: "actions" });
+    const changed = () => {
+      store.current = game.snapshot();
+      draw();
+    };
+    const say = (text) => {
+      if (!settings.announce) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-GB";
+        speechSynthesis.speak(u);
+      } catch {
+      }
+    };
+    const commit = (automatic) => {
+      const name = game.active.name, v = game.confirmTurn();
+      if (!v) return;
+      advance = false;
+      photos.clear();
+      changed();
+      say(v.checkout ? "Game shot" : v.bust ? "Bust" : String(v.points));
+      if (game.winner !== null) return finished();
+      if (automatic || v.bust || v.checkout) toast(`${name}: ${summary(v)}`, { label: "Undo", run: undo }, 7e3);
+    };
+    const summary = (v) => v.checkout ? `leg won with ${v.points}` : v.bust ? "bust" : `${v.points} scored, ${v.after} left`;
+    const undo = () => {
+      advance = false;
+      document.querySelector(".sheet")?.remove();
+      if (!game.undo()) toast("Nothing to undo", void 0, 2e3);
+      changed();
+    };
+    const reviewed = () => {
+      if (advance && !game.needsReview) commit(true);
+      else changed();
+    };
+    const onevent = (e) => {
+      if (e.type === "dart") {
+        const d = e.dart;
+        found.set(d.id, d);
+        if (advance) {
+          game.darts.filter((x) => x.needsReview).forEach((x) => game.updateDart(x.id, { needsReview: false }));
+          commit(true);
+          if (game.winner !== null) return;
+        }
+        const id = `e${game.id}-${Date.now()}-${d.id}`;
+        const ok = game.addDart({ id, score: { segment: d.score.segment, multiplier: d.score.multiplier, value: d.score.value, label: d.score.label }, pos: d.tip, source: "auto", confidence: d.confidence, needsReview: d.confidence < settings.reviewBelow, engineId: d.id });
+        if (ok) {
+          const p = snapshot(d.image);
+          if (p) photos.set(id, p);
+        } else toast(game.evaluation.bust ? "Bust. Further darts do not count." : "This visit is complete. The extra dart was not counted.");
+        changed();
+      } else if (e.type === "cleared") {
+        found.clear();
+        if (!game.darts.length) return draw();
+        if (game.needsReview) {
+          advance = true;
+          toast("Check the marked dart, then the turn ends.");
+          draw();
+        } else if (settings.autoConfirm) commit(true);
+        else draw();
+      } else if (e.type === "unclear") toast("Something changed on the board, but it does not look like a dart. Add it by hand if one is missing.", { label: "Add", run: () => edit() });
+      else if (e.type === "camera-moved") draw();
+    };
+    const snapshot = (p) => {
+      if (!cal) return "";
+      try {
+        const c = document.createElement("canvas"), s = Math.max(60, 45 * Math.hypot(cal.H[0], cal.H[3]) / Math.abs(cal.H[8]));
+        c.width = 360;
+        c.height = 200;
+        const x = c.getContext("2d"), k = 360 / (2 * s);
+        x.drawImage(camera.video, p.x - s, p.y - s * 200 / 360, 2 * s, 2 * s * 200 / 360, 0, 0, 360, 200);
+        const H = cal.H;
+        drawBoard(x, H, (q) => ({ x: (q.x - p.x) * k + 180, y: (q.y - p.y) * k + 100 }), { alpha: 0.5 });
+        x.strokeStyle = "#fff";
+        x.lineWidth = 2;
+        x.beginPath();
+        for (const [a, b] of [[-22, -6], [6, 22]]) {
+          x.moveTo(180 + a, 100);
+          x.lineTo(180 + b, 100);
+          x.moveTo(180, 100 + a);
+          x.lineTo(180, 100 + b);
+        }
+        x.stroke();
+        return c.toDataURL("image/jpeg", 0.8);
+      } catch {
+        return "";
+      }
+    };
+    const edit = (d) => {
+      if (!d && !game.canAddDart) {
+        toast("This visit is complete.", void 0, 2e3);
+        return;
+      }
+      openCorrection({
+        title: d ? "Correct dart" : `Dart ${game.darts.length + 1}`,
+        dart: d,
+        photo: d && photos.get(d.id),
+        onaccept: () => {
+          game.updateDart(d.id, { needsReview: false });
+          reviewed();
+        },
+        onsave: (r) => {
+          if (d) {
+            log(d, r.score.label, r.pos);
+            game.updateDart(d.id, { score: r.score, pos: r.pos, source: d.source === "manual" ? "manual" : "corrected", needsReview: false });
+            reviewed();
+          } else {
+            game.addDart({ id: `m${game.id}-${Date.now()}-${serial++}`, score: r.score, pos: r.pos, source: "manual" });
+            changed();
+          }
+        },
+        ondelete: d && (() => {
+          log(d, null);
+          game.removeDart(d.id);
+          reviewed();
+        })
+      });
+    };
+    const log = (d, label, pos) => {
+      if (d.source === "auto") store.addCorrection({ at: Date.now(), auto: { x: d.pos?.x ?? 0, y: d.pos?.y ?? 0, label: d.score.label, confidence: d.confidence ?? 0 }, final: label ? { ...pos, label } : null });
+    };
+    const finished = () => {
+      const w = game.players[game.winner], close = sheet(`${w.name} wins`, h(
+        "div",
+        null,
+        statsTable(game),
+        h("div", { class: "row" }, button("Undo last turn", () => {
+          close();
+          undo();
+        }), button("Finish", () => {
+          app.history.add(game);
+          store.current = null;
+          app.show(() => statsScreen(game));
+        }, "primary"))
+      ));
+    };
+    const draw = () => {
+      const e = game.evaluation, p = game.active, s = playerStats(game.visits, game.currentPlayer), hint = game.checkoutSuggestion();
+      replace(
+        score,
+        game.players.length > 1 && h("ul", { class: "players" }, game.players.map((q, i) => h("li", { class: i === game.currentPlayer ? "on" : "" }, h("span", null, q.name), h("b", null, i === game.currentPlayer ? e.after : q.remaining), h("small", null, game.config.setsToWin > 1 ? `${q.sets} sets, ${q.legs} legs` : `${q.legs} ${q.legs === 1 ? "leg" : "legs"}`)))),
+        h(
+          "div",
+          { class: "now" },
+          h("div", { class: "who" }, h("strong", null, p.name), h("span", null, game.config.setsToWin > 1 ? `Set ${game.set}, leg ${game.leg}` : `Leg ${game.leg}`)),
+          h("div", { class: "left", "aria-label": "Remaining" }, e.bust ? "Bust" : e.after),
+          h("div", { class: "facts" }, h("span", null, "Visit ", h("b", null, e.points)), h("span", null, "Average ", h("b", null, s.darts ? s.average.toFixed(1) : "–")), hint ? h("span", { class: "hint" }, hint.map((x) => x.label).join("  ")) : !e.opened ? h("span", { class: "hint" }, "Needs a double to start") : null)
+        )
+      );
+      replace(slots, [0, 1, 2].map((i) => {
+        const d = game.darts[i];
+        if (!d) return button([h("b", null, i === game.darts.length && game.canAddDart ? "+" : ""), h("small", null, `Dart ${i + 1}`)], () => edit(), "slot empty", { disabled: i !== game.darts.length || !game.canAddDart, "aria-label": `Add dart ${i + 1}` });
+        return button([h("b", null, d.needsReview ? `${d.score.label}?` : d.score.label), h("small", null, d.needsReview ? "Tap to check" : d.source === "auto" ? `${Math.round((d.confidence ?? 0) * 100)}% sure` : d.source === "manual" ? "Entered" : "Corrected")], () => edit(d), `slot ${d.needsReview ? "review" : ""}`);
+      }));
+      replace(actions, button("Undo", undo), button("Confirm turn", () => commit(false), "primary", { disabled: game.winner !== null }));
+      const st = vision.state;
+      status.textContent = auto && cal ? STATE[st] : "";
+      status.dataset.state = st;
+      replace(notice);
+      if (auto) {
+        const again = () => button("Set up camera", () => app.show(() => calibrateScreen(() => app.show(() => liveScreen(game, true)))), "primary");
+        if (camera.state === "error") replace(notice, h("p", null, camera.error), h("div", { class: "row" }, button("Try again", () => void begin()), button("Enter scores by hand", () => app.show(() => liveScreen(game, false)))));
+        else if (problem) replace(notice, h("p", null, problem), again());
+        else if (st === "camera-moved" && cal) replace(notice, h("p", null, "The camera or the board has moved, so scores would be wrong."), again());
+      }
+      view.paint();
+    };
+    view.onpaint = (c) => {
+      if (!cal) return;
+      const at = (p) => view.toView(apply(cal.H, p.x, p.y));
+      drawBoard(c, cal.H, view.toView, { alpha: settings.debugOverlay ? 0.8 : 0.28 });
+      if (settings.debugOverlay) for (const d of found.values()) {
+        c.strokeStyle = "#ffd24a";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        d.hull.forEach((p, i) => {
+          const q = at(p);
+          if (i) c.lineTo(q.x, q.y);
+          else c.moveTo(q.x, q.y);
+        });
+        c.closePath();
+        c.stroke();
+        const a = at(d.tip), b = at({ x: d.tip.x + d.dir.x * d.length, y: d.tip.y + d.dir.y * d.length });
+        c.strokeStyle = "#ff5d9e";
+        c.beginPath();
+        c.moveTo(a.x, a.y);
+        c.lineTo(b.x, b.y);
+        c.stroke();
+      }
+      for (const d of game.darts) if (d.pos) drawTip(c, at(d.pos), d.needsReview ? `${d.score.label}?` : d.score.label, !!d.needsReview);
+    };
+    let problem = "";
+    const begin = async () => {
+      problem = "";
+      draw();
+      if (!await camera.start(settings) || !alive) {
+        draw();
+        return;
+      }
+      const saved = store.calibration, c = saved && rescale(saved, camera.width, camera.height);
+      if (!c) {
+        problem = saved ? "The phone is held differently than during setup." : "The camera has not been set up yet.";
+        draw();
+        return;
+      }
+      const f = camera.grab(), r = f && await vision.refine(f, c.H).catch(() => null);
+      if (!alive) return;
+      if (r && r.edges >= 60 && r.rms < 3 && calibrationShift(c.H, r.H) < 25) {
+        cal = { ...c, H: r.H, rms: r.rms };
+        store.calibration = cal;
+      } else if (c.rms === null) cal = c;
+      else {
+        problem = "The board is not where it was during setup.";
+        draw();
+        return;
+      }
+      view.focus(boardBox(cal.H, 235, camera.width, camera.height));
+      found.clear();
+      draw();
+      vision.onstate = draw;
+      vision.onevent = onevent;
+      vision.onerror = (m) => {
+        problem = `The image processing stopped (${m}).`;
+        draw();
+      };
+      void vision.watch(camera, cal.H, { settleMs: settings.settleMs, sensitivity: settings.sensitivity });
+    };
+    let wasInterrupted = false;
+    camera.onchange = () => {
+      if (camera.state === "interrupted") {
+        wasInterrupted = true;
+        vision.stop();
+        cal = null;
+      }
+      if (camera.state === "running" && wasInterrupted) {
+        wasInterrupted = false;
+        setTimeout(() => {
+          if (alive) void begin();
+        }, 0);
+      }
+      draw();
+    };
+    const menu = () => {
+      const close = sheet("Game", h(
+        "div",
+        { class: "stack" },
+        auto && button("Read the empty board again", () => {
+          vision.baseline();
+          found.clear();
+          close();
+          toast("Leave the board empty for a moment.");
+        }),
+        auto && button("Set up camera", () => app.show(() => calibrateScreen(() => app.show(() => liveScreen(game, true))))),
+        button(auto ? "Switch to manual scoring" : "Switch to camera scoring", () => app.show(() => liveScreen(game, !auto))),
+        button("Statistics so far", () => {
+          close();
+          sheet("Statistics", statsTable(game));
+        }),
+        button("Leave, continue later", () => app.show(homeScreen)),
+        button("End game without result", () => {
+          store.current = null;
+          app.show(homeScreen);
+        }, "danger")
+      ));
+    };
+    draw();
+    if (auto) void begin();
+    if (game.winner !== null) setTimeout(finished, 0);
+    const el = h("main", { class: `live ${auto ? "" : "manual"}` }, button("Menu", menu, "menu"), auto && h("div", { class: "cam" }, view.el, status, notice), h("div", { class: "side" }, score, slots, actions));
+    return { el, leave: () => {
+      alive = false;
+      vision.stop();
+      camera.stop();
+    } };
+  }
+
+  // src/ui/settings.ts
+  function settingsScreen() {
+    let s = store.settings;
+    const set = (p) => {
+      s = { ...s, ...p };
+      store.settings = s;
+    };
+    const cams = h("div", null);
+    void app.camera.devices().then((d) => {
+      if (d.length > 1) cams.append(h("div", { class: "field" }, h("span", { class: "label" }, "Camera"), h("select", { "aria-label": "Camera", onchange: (e) => set({ deviceId: e.target.value }) }, h("option", { value: "" }, "Rear camera (automatic)"), d.map((c) => h("option", { value: c.id, selected: c.id === s.deviceId }, c.label)))));
+    });
+    return { el: page(
+      "Settings",
+      () => app.show(homeScreen),
+      toggle("End turns automatically", "As soon as all darts are pulled", s.autoConfirm, (v) => set({ autoConfirm: v })),
+      toggle("Call out scores", "Spoken by the phone after each turn", s.announce, (v) => set({ announce: v })),
+      toggle("Show detection details", "Contours and shaft axes during the game", s.debugOverlay, (v) => set({ debugOverlay: v })),
+      h("h2", null, "Detection"),
+      choice("Waiting time after a throw", [[200, "Short"], [350, "Normal"], [700, "Long"]], s.settleMs, (v) => set({ settleMs: v })),
+      choice("Sensitivity", [[34, "Low"], [26, "Normal"], [20, "High"]], s.sensitivity, (v) => set({ sensitivity: v })),
+      choice("Ask me about", [[0.35, "Hardly any"], [0.55, "Unsure darts"], [0.86, "Every close call"]], s.reviewBelow, (v) => set({ reviewBelow: v })),
+      h("h2", null, "Camera"),
+      cams,
+      choice("Resolution", [["1280x720", "720p"], ["1920x1080", "1080p"], ["3840x2160", "4K"]], s.resolution, (v) => set({ resolution: v })),
+      choice("Frame rate", [[24, "24"], [30, "30"], [60, "60"]], s.fps, (v) => set({ fps: v })),
+      h("p", { class: "muted" }, "The phone uses the closest setting its camera offers."),
+      h("h2", null, "Data"),
+      h("p", { class: "muted" }, persistent ? "Games, players and camera setup are stored only on this device. Pictures never leave it." : "This browser does not allow storage here, so data is lost when the page closes."),
+      h("div", { class: "row" }, button("Copy all data", () => {
+        const d = JSON.stringify({ history: app.history.list(), players: store.players, calibration: store.calibration, corrections: store.corrections });
+        navigator.clipboard.writeText(d).then(() => toast("Copied"), () => toast("Copying is not allowed here."));
+      }), button("Reset settings", () => {
+        store.settings = { ...DEFAULT_SETTINGS };
+        app.show(settingsScreen);
+      }))
+    ) };
+  }
+
+  // src/ui/home.ts
+  function homeScreen() {
+    const cur = store.current, cal = store.calibration, g = cur && GameManager.restore(cur);
+    const art = h("div", { class: "art", "aria-hidden": "true" });
+    art.append(boardSvg(226));
+    return { el: h("main", { class: "home" }, art, h(
+      "div",
+      { class: "home-body" },
+      h("h1", null, "DartVision"),
+      h("p", null, "Your iPhone keeps the score."),
+      h(
+        "nav",
+        null,
+        g && button([h("b", null, "Continue"), h("small", null, `${g.players.map((p) => p.name).join(" – ")}, leg ${g.leg}`)], () => app.show(() => liveScreen(g, store.read("auto", true))), "primary big"),
+        button("New game", () => app.show(newGameScreen), g ? "big" : "primary big"),
+        button([h("span", null, "Camera setup"), h("small", null, cal ? `Saved ${new Date(cal.savedAt).toLocaleDateString()}` : "Not set up yet")], () => app.show(() => calibrateScreen(() => app.show(homeScreen)))),
+        button("History", () => app.show(historyScreen)),
+        button("Detection test", () => app.show(labScreen)),
+        button("Settings", () => app.show(settingsScreen))
+      )
+    )) };
+  }
+  function newGameScreen() {
+    const last = store.lastConfig;
+    let cfg = last ? { startScore: last.startScore, inRule: last.inRule, outRule: last.outRule, legsToWin: last.legsToWin, setsToWin: last.setsToWin } : { startScore: 501, inRule: "single", outRule: "double", legsToWin: 1, setsToWin: 1 };
+    let players = last?.players.slice() ?? ["Player 1", "Player 2"], auto = store.read("auto", true);
+    const chosen = h("ol", { class: "chosen" }), known = h("div", { class: "chips" }), field = h("input", { id: "player", maxLength: 16, placeholder: "Name", autocomplete: "off", "aria-label": "Player name", onkeydown: (e) => {
+      if (e.key === "Enter") add(field.value);
+    } });
+    const add = (raw) => {
+      const n = raw.trim();
+      if (!n) return;
+      if (players.length >= 4) return toast("Four players are the maximum.", void 0, 2500);
+      if (players.includes(n)) return toast("This player is already in.", void 0, 2500);
+      players.push(n);
+      field.value = "";
+      draw();
+    };
+    const draw = () => {
+      replace(chosen, players.map((p, i) => h("li", null, h("span", null, p), i > 0 && button("↑", () => {
+        [players[i - 1], players[i]] = [players[i], players[i - 1]];
+        draw();
+      }, "quiet", { "aria-label": `Move ${p} up` }), button("Remove", () => {
+        players = players.filter((x) => x !== p);
+        draw();
+      }, "quiet"))));
+      replace(known, store.players.filter((p) => !players.includes(p)).map((p) => button(p, () => add(p), "chip")));
+    };
+    draw();
+    const start = () => {
+      add(field.value);
+      if (!players.length) return toast("Add at least one player.", void 0, 2500);
+      const config = { ...cfg, players };
+      store.lastConfig = config;
+      store.players = [.../* @__PURE__ */ new Set([...players, ...store.players])].slice(0, 20);
+      store.write("auto", auto);
+      const g = new GameManager(config);
+      store.current = g.snapshot();
+      const play = () => app.show(() => liveScreen(g, auto));
+      if (auto && !store.calibration) app.show(() => calibrateScreen(play));
+      else play();
+    };
+    return { el: page(
+      "New game",
+      () => app.show(homeScreen),
+      choice("Start score", [[501, "501"], [301, "301"]], cfg.startScore, (v) => cfg = { ...cfg, startScore: v }),
+      choice("Start with", [["single", "Any dart"], ["double", "Double"]], cfg.inRule, (v) => cfg = { ...cfg, inRule: v }),
+      choice("Finish with", [["single", "Any dart"], ["double", "Double"], ["master", "Master"]], cfg.outRule, (v) => cfg = { ...cfg, outRule: v }),
+      choice("Legs to win a set", [1, 2, 3, 4, 5].map((n) => [n, String(n)]), cfg.legsToWin, (v) => cfg = { ...cfg, legsToWin: v }),
+      choice("Sets to win", [1, 2, 3].map((n) => [n, String(n)]), cfg.setsToWin, (v) => cfg = { ...cfg, setsToWin: v }),
+      choice("Scoring", [[1, "Camera"], [0, "By hand"]], auto ? 1 : 0, (v) => auto = v === 1),
+      h("h2", null, "Players"),
+      chosen,
+      h("div", { class: "row" }, field, button("Add", () => add(field.value))),
+      known,
+      button("Start game", start, "primary big")
+    ) };
+  }
+
+  // src/main.ts
+  app.root = document.getElementById("app");
+  app.show(homeScreen);
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {
+  });
+  void navigator.storage?.persist?.().catch(() => false);
+})();
+</script>
+</body>
+</html>
